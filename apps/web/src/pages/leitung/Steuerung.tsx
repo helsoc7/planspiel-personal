@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Dices, Play, Lock, BarChart3, RotateCcw, Check, Undo2, PencilLine } from "lucide-react";
+import { Dices, Dice1, Dice2, Dice3, Dice4, Dice5, Dice6, Play, Lock, BarChart3, RotateCcw, Check, Undo2, PencilLine } from "lucide-react";
 import { ABGABE_STATUS_LABEL, RUNDEN_STATUS_LABEL, type AbgabeDto, type BewertungDto, type GruppeDto, type RundenStatus } from "@planspiel/core";
 import { api } from "@/api/client";
 import { Ereigniskarte } from "@/components/spiel/Runde";
-import { Auswahl, Button, Chip, Eingabe, Hinweis, Karte, Leer, Seitentitel } from "@/components/ui";
+import { Auswahl, Button, Chip, Eingabe, Hinweis, InfoTipp, Karte, Leer, Seitentitel } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { aktuelleRunde, useKurs } from "../kontext";
 
@@ -41,7 +41,10 @@ export function Steuerung() {
     </>;
     if (st === "geschlossen") return <>
       <Button variante="sekundaer" onClick={() => status("offen")} laedt={laedt === "offen"}><RotateCcw />Wieder öffnen</Button>
-      <Button variante="sekundaer" onClick={() => tun("wurf", () => api.wuerfeln(id, nr))} laedt={laedt === "wurf"} disabled={!ohneWurf}><Dices />Fehlende würfeln</Button>
+      <span className="inline-flex items-center gap-1">
+        <Button variante="sekundaer" onClick={() => tun("wurf", () => api.wuerfeln(id, nr))} laedt={laedt === "wurf"} disabled={!ohneWurf}><Dices />Fehlende würfeln</Button>
+        <InfoTipp titel="Fehlende würfeln" text="Würfelt auf einmal für alle Gruppen, die in dieser Runde noch keinen Wurf haben. Was schon gewürfelt ist, bleibt stehen. Einzeln würfeln kannst du unten bei jeder Gruppe." className="text-navy" />
+      </span>
       <Button onClick={() => status("ausgewertet")} laedt={laedt === "ausgewertet"}><BarChart3 />Auswerten</Button>
     </>;
     const zuruecknehmen = !spaeterLaeuft && (
@@ -108,6 +111,7 @@ function GruppenZeile({ g, nr, abgabe, bewertung, gesperrt, ausgewertet }: { g: 
   useEffect(() => { setWurf(bewertung?.wurf ?? null); setPunkte(bewertung?.punkte ?? 0); setKommentar(bewertung?.kommentar ?? ""); }, [bewertung?.wurf, bewertung?.punkte, bewertung?.kommentar]);
 
   const o = rd.optionen.find((x) => x.key === abgabe?.entscheidung.option);
+  const karte = spiel.zufall.find((z) => z.wurf === wurf);
   const mitglieder = d.mitglieder.filter((m) => m.gruppeId === g.id).map((m) => m.name).join(", ");
 
   async function speichern(neuWurf = wurf, neuPunkte = punkte) {
@@ -154,11 +158,18 @@ function GruppenZeile({ g, nr, abgabe, bewertung, gesperrt, ausgewertet }: { g: 
           <div className="flex flex-col gap-2 rounded-lg bg-grau-flaeche p-3">
             <div className="grid grid-cols-[1fr_120px] gap-2">
               <div className="flex flex-col gap-1">
-                <label htmlFor={`w-${g.id}`} className="text-xs font-bold text-grau-text">Würfel</label>
-                <Auswahl id={`w-${g.id}`} value={wurf ?? ""} disabled={ausgewertet} onChange={(e) => { const w = e.target.value ? +e.target.value : null; setWurf(w); speichern(w, punkte); }}>
-                  <option value="">–</option>
-                  {spiel.zufall.map((z) => <option key={z.wurf} value={z.wurf}>{z.wurf} · {z.label}</option>)}
-                </Auswahl>
+                <div className="flex items-center gap-1">
+                  <label htmlFor={`w-${g.id}`} className="text-xs font-bold text-grau-text">Würfel</label>
+                  <InfoTipp titel="Würfel" breit className="text-grau-text" text={<WuerfelLegende zufall={spiel.zufall} />} />
+                </div>
+                <div className="flex gap-2">
+                  <WuerfelKnopf wurf={wurf} seiten={spiel.zufall.map((z) => z.wurf)} gruppe={g.name} gesperrt={ausgewertet}
+                    gewuerfelt={(w) => { setWurf(w); speichern(w, punkte); }} />
+                  <Auswahl id={`w-${g.id}`} value={wurf ?? ""} disabled={ausgewertet} className="min-w-0 flex-1" onChange={(e) => { const w = e.target.value ? +e.target.value : null; setWurf(w); speichern(w, punkte); }}>
+                    <option value="">–</option>
+                    {spiel.zufall.map((z) => <option key={z.wurf} value={z.wurf}>{z.wurf} · {z.label}</option>)}
+                  </Auswahl>
+                </div>
               </div>
               <div className="flex flex-col gap-1">
                 <label htmlFor={`p-${g.id}`} className="text-xs font-bold text-grau-text">Punkte</label>
@@ -167,6 +178,7 @@ function GruppenZeile({ g, nr, abgabe, bewertung, gesperrt, ausgewertet }: { g: 
                 </Auswahl>
               </div>
             </div>
+            {karte && <p className="rounded-md bg-white px-2.5 py-1.5 text-xs text-grau-text"><span className="font-bold text-tinte">{karte.wurf} · {karte.label}: </span>{karte.text}</p>}
             <label htmlFor={`k-${g.id}`} className="text-xs font-bold text-grau-text">Kommentar für die Gruppe</label>
             <Eingabe id={`k-${g.id}`} value={kommentar} disabled={ausgewertet} onChange={(e) => setKommentar(e.target.value)} onBlur={() => kommentar !== (bewertung?.kommentar ?? "") && speichern()} />
             <div className="h-4 text-xs">{gespeichert ? <span className="font-bold text-gut">Gespeichert</span> : fehler && <span className="font-bold text-schlecht">{fehler}</span>}</div>
@@ -174,5 +186,47 @@ function GruppenZeile({ g, nr, abgabe, bewertung, gesperrt, ausgewertet }: { g: 
         </div>
       )}
     </Karte>
+  );
+}
+
+const AUGEN = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
+const zufallszahl = (n: number) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+
+/** Würfelt im Browser mit kurzer Animation. Ergebnis wird wie eine Auswahl im Feld gespeichert. */
+function WuerfelKnopf({ wurf, seiten, gruppe, gesperrt, gewuerfelt }: { wurf: number | null; seiten: number[]; gruppe: string; gesperrt: boolean; gewuerfelt: (w: number) => void }) {
+  const [anzeige, setAnzeige] = useState<number | null>(null);
+  const rollt = anzeige !== null;
+  const zahl = anzeige ?? wurf;
+  const Auge = zahl !== null && zahl >= 1 && zahl <= 6 ? AUGEN[zahl - 1] : null;
+  function wuerfeln() {
+    if (wurf !== null && !window.confirm(`${gruppe} hat schon eine ${wurf}. Neu würfeln?`)) return;
+    const ergebnis = seiten[zufallszahl(seiten.length)];
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { gewuerfelt(ergebnis); return; }
+    let schritte = 0;
+    const takt = window.setInterval(() => {
+      schritte += 1;
+      if (schritte < 10) { setAnzeige(seiten[zufallszahl(seiten.length)]); return; }
+      window.clearInterval(takt);
+      setAnzeige(null);
+      gewuerfelt(ergebnis);
+    }, 80);
+  }
+  return (
+    <button type="button" onClick={wuerfeln} disabled={gesperrt || rollt} aria-label={wurf === null ? `Für ${gruppe} würfeln` : `Für ${gruppe} neu würfeln`} title={wurf === null ? "Würfeln" : "Neu würfeln"}
+      className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border bg-white text-navy transition-colors disabled:cursor-not-allowed disabled:opacity-50 enabled:hover:bg-hell",
+        wurf === null && !rollt ? "border-navy" : "border-grau-rahmen")}>
+      {Auge ? <Auge className={cn("h-7 w-7", rollt && "animate-bounce")} strokeWidth={1.75} /> : zahl !== null ? <span className="font-extrabold">{zahl}</span> : <Dices className="h-6 w-6" />}
+    </button>
+  );
+}
+
+function WuerfelLegende({ zufall }: { zufall: { wurf: number; label: string; text: string }[] }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p>Pro Runde würfelt jede Gruppe einmal. Das Ereignis trifft nur diese Gruppe und wird bei der Auswertung eingerechnet. Mit einem echten Würfel geht es auch: Zahl einfach im Feld auswählen.</p>
+      <ul className="flex flex-col gap-1">
+        {zufall.map((z) => <li key={z.wurf}><span className="font-extrabold">{z.wurf} · {z.label}:</span> {z.text}</li>)}
+      </ul>
+    </div>
   );
 }

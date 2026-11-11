@@ -131,7 +131,7 @@ export function Tabs<T extends string>({ wert, setzen, reiter }: { wert: T; setz
  * Kleines Info-Symbol mit Erklärung beim Drüberfahren, beim Fokussieren per Tastatur
  * und beim Antippen. Die Box hängt am Seitenende, damit Tabellen sie nicht abschneiden.
  */
-export function InfoTipp({ titel, text, className }: { titel?: string; text?: ReactNode; className?: string }) {
+export function InfoTipp({ titel, text, className, breit }: { titel?: string; text?: ReactNode; className?: string; breit?: boolean }) {
   const knopf = useRef<HTMLButtonElement>(null);
   const id = useId();
   const [pos, setPos] = useState<{ x: number; y: number; oben: boolean } | null>(null);
@@ -146,8 +146,9 @@ export function InfoTipp({ titel, text, className }: { titel?: string; text?: Re
   const zeigen = () => {
     const r = knopf.current?.getBoundingClientRect();
     if (!r) return;
-    const oben = r.bottom + 180 > window.innerHeight;
-    setPos({ x: Math.min(Math.max(r.left + r.width / 2, 140), window.innerWidth - 140), y: oben ? r.top - 6 : r.bottom + 6, oben });
+    const halb = breit ? 172 : 140;
+    const oben = r.bottom + (breit ? 320 : 180) > window.innerHeight && r.top > (breit ? 320 : 180);
+    setPos({ x: Math.min(Math.max(r.left + r.width / 2, halb), window.innerWidth - halb), y: oben ? r.top - 6 : r.bottom + 6, oben });
   };
   return (
     <>
@@ -160,7 +161,7 @@ export function InfoTipp({ titel, text, className }: { titel?: string; text?: Re
       </button>
       {pos && createPortal(
         <div id={id} role="tooltip" style={{ position: "fixed", left: pos.x, top: pos.y, transform: `translate(-50%, ${pos.oben ? "-100%" : "0"})` }}
-          className="pointer-events-none z-50 w-64 max-w-[calc(100vw-24px)] rounded-lg bg-tinte px-3 py-2 text-left text-xs font-medium normal-case leading-relaxed tracking-normal text-white shadow-lg">
+          className={cn("pointer-events-none z-50 max-w-[calc(100vw-24px)] rounded-lg bg-tinte px-3 py-2 text-left text-xs font-medium normal-case leading-relaxed tracking-normal text-white shadow-lg", breit ? "w-80" : "w-64")}>
           {titel && <div className="mb-0.5 font-extrabold">{titel}</div>}
           {text}
         </div>,
