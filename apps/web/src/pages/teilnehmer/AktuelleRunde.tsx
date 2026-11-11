@@ -5,7 +5,7 @@ import { api } from "@/api/client";
 import { KennzahlKachel } from "@/components/spiel/Auswertung";
 import { Ereigniskarte, OptionKarte, Ressourcenleiste, Schrittleiste, ZusatzKarte } from "@/components/spiel/Runde";
 import { Abschnitt, Auswahl, Button, Chip, Hinweis, Karte, Leer, Seitentitel, Textfeld } from "@/components/ui";
-import { AMPEL_TON, formatiere, istGut } from "@/lib/kennzahl";
+import { AMPEL_TON, formatiere, infoText, istGut } from "@/lib/kennzahl";
 import { aktuelleRunde, useKurs } from "../kontext";
 
 const SCHRITTE = ["Lage verstehen", "Entscheiden", "Begründen", "Prüfen und abgeben"];
@@ -89,7 +89,7 @@ export function AktuelleRunde() {
               <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                 {spiel.kennzahlen.map((k) => {
                   const w = jetzt.werte[k.id], gut = istGut(k, w);
-                  return <KennzahlKachel key={k.id} titel={k.name} wert={formatiere(k, w)}
+                  return <KennzahlKachel key={k.id} titel={k.name} wert={formatiere(k, w)} info={infoText(spiel, k.id)}
                     detail={k.id === "kap" ? `${jetzt.werte.fte} / ${jetzt.werte.soll} Stellen` : undefined}
                     ton={k.format === "ampel" ? AMPEL_TON[Math.round(w)] : gut === null ? undefined : gut ? "gut" : "warn"} />;
                 })}
@@ -111,7 +111,7 @@ export function AktuelleRunde() {
             <Abschnitt titel="Zusatzmaßnahmen" rechts={<span className="text-sm text-grau">optional</span>}>
               <div className="grid items-start gap-2 md:grid-cols-2">
                 {spiel.zusatz.map((z) => (
-                  <ZusatzKarte key={z.key} titel={z.label} kosten={z.kosten} ressourcen={spiel.ressourcen} aktiv={zusatz.includes(z.key)} umschalten={() => umschalten(z.key)} gesperrt={!bearbeitbar}>
+                  <ZusatzKarte key={z.key} titel={z.label} beschreibung={z.beschreibung} kosten={z.kosten} ressourcen={spiel.ressourcen} aktiv={zusatz.includes(z.key)} umschalten={() => umschalten(z.key)} gesperrt={!bearbeitbar}>
                     {z.partner && (
                       <div className="flex flex-col gap-1">
                         <label htmlFor={`p-${z.key}`} className="text-xs font-bold text-grau-text">Partnerabteilung (muss {z.partner.gegenstueck} wählen)</label>

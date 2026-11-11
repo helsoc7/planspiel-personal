@@ -24,6 +24,13 @@ const NAECHSTER: Record<RundenStatus, RundenStatus | null> = {
   ausgewertet: null,
 };
 
+/** Rückwärts: Abgabe wieder öffnen, Auswertung zurücknehmen, Freigabe zurücknehmen. */
+const ZURUECK: Partial<Record<RundenStatus, RundenStatus>> = {
+  geschlossen: "offen",
+  ausgewertet: "geschlossen",
+  offen: "gesperrt",
+};
+
 export function erlaubterUebergang(von: RundenStatus, nach: RundenStatus) {
-  return NAECHSTER[von] === nach || (von === "geschlossen" && nach === "offen");
+  return NAECHSTER[von] === nach || ZURUECK[von] === nach;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Dices, Play, Lock, BarChart3, RotateCcw, Check, Undo2 } from "lucide-react";
+import { Dices, Play, Lock, BarChart3, RotateCcw, Check, Undo2, PencilLine } from "lucide-react";
 import { ABGABE_STATUS_LABEL, RUNDEN_STATUS_LABEL, type AbgabeDto, type BewertungDto, type GruppeDto, type RundenStatus } from "@planspiel/core";
 import { api } from "@/api/client";
 import { Ereigniskarte } from "@/components/spiel/Runde";
@@ -23,6 +23,9 @@ export function Steuerung() {
   const bew = (g: GruppeDto) => d.bewertungen.find((b) => b.gruppeId === g.id && b.runde === nr);
   const anzahl = d.gruppen.filter((g) => { const a = abg(g); return a && a.status !== "entwurf"; }).length;
   const ohneWurf = d.gruppen.filter((g) => bew(g)?.wurf == null).length;
+  const ohneAbgaben = !d.abgaben.some((a) => a.runde === nr);
+  const naechste = d.runden.find((r) => r.nr === nr + 1);
+  const spaeterLaeuft = d.runden.some((r) => r.nr > nr && r.status !== "gesperrt");
 
   async function tun(key: string, f: () => Promise<unknown>) {
     setLaedt(key); setFehler("");
@@ -32,15 +35,27 @@ export function Steuerung() {
 
   const aktion = (() => {
     if (st === "gesperrt") return vorigeFertig ? <Button onClick={() => status("offen")} laedt={laedt === "offen"}><Play />Runde freigeben</Button> : <span className="text-sm text-grau">Erst die vorige Runde auswerten</span>;
-    if (st === "offen") return <Button onClick={() => status("geschlossen")} laedt={laedt === "geschlossen"}><Lock />Abgabe schließen</Button>;
+    if (st === "offen") return <>
+      {ohneAbgaben && <Button variante="sekundaer" onClick={() => status("gesperrt")} laedt={laedt === "gesperrt"}><Undo2 />Freigabe zurücknehmen</Button>}
+      <Button onClick={() => status("geschlossen")} laedt={laedt === "geschlossen"}><Lock />Abgabe schließen</Button>
+    </>;
     if (st === "geschlossen") return <>
       <Button variante="sekundaer" onClick={() => status("offen")} laedt={laedt === "offen"}><RotateCcw />Wieder öffnen</Button>
       <Button variante="sekundaer" onClick={() => tun("wurf", () => api.wuerfeln(id, nr))} laedt={laedt === "wurf"} disabled={!ohneWurf}><Dices />Fehlende würfeln</Button>
       <Button onClick={() => status("ausgewertet")} laedt={laedt === "ausgewertet"}><BarChart3 />Auswerten</Button>
     </>;
+    const zuruecknehmen = !spaeterLaeuft && (
+      <Button variante="sekundaer" laedt={laedt === "zurueck"}
+        onClick={() => window.confirm(`Auswertung von Runde ${nr} zurücknehmen? Die Runde ist dann wieder geschlossen, du kannst Würfel, Punkte und Kommentare ändern und danach neu auswerten. Die Teilnehmenden sehen so lange den Stand davor.`)
+          && tun("zurueck", () => api.rundeStatus(id, nr, "geschlossen"))}>
+        <PencilLine />Auswertung zurücknehmen
+      </Button>
+    );
+    if (spaeterLaeuft && naechste?.status === "offen")
+      return <span className="max-w-xs text-right text-sm text-grau">Zum Korrigieren erst Runde {nr + 1} wieder sperren. Das geht, solange dort noch niemand etwas gespeichert hat.</span>;
     return nr + 1 < d.runden.length
-      ? <Button onClick={() => tun("weiter", async () => { await api.rundeStatus(id, nr + 1, "offen"); setNr(nr + 1); })} laedt={laedt === "weiter"}><Play />Runde {nr + 1} freigeben</Button>
-      : <span className="text-sm font-bold text-gut">Spiel abgeschlossen</span>;
+      ? <>{zuruecknehmen}{!spaeterLaeuft && <Button onClick={() => tun("weiter", async () => { await api.rundeStatus(id, nr + 1, "offen"); setNr(nr + 1); })} laedt={laedt === "weiter"}><Play />Runde {nr + 1} freigeben</Button>}</>
+      : <>{zuruecknehmen}<span className="self-center text-sm font-bold text-gut">Spiel abgeschlossen</span></>;
   })();
 
   return (

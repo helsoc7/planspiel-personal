@@ -6,10 +6,15 @@ import { CheckCircle2, ChevronDown, ChevronUp, Circle } from "lucide-react";
 import { Fragment, useState } from "react";
 import type { ErgebnisDto, GruppeDto, KennzahlDefinition, OeffentlichesPaket, RundenErgebnis, Ursache } from "@planspiel/core";
 import { cn } from "@/lib/cn";
-import { AMPEL_TON, anteil, formatiere, istGut, ressource, vorzeichen, zahl } from "@/lib/kennzahl";
-import { Chip, Karte } from "../ui";
+import { AMPEL_TON, anteil, formatiere, infoText, istGut, ressource, vorzeichen, zahl } from "@/lib/kennzahl";
+import { Chip, InfoTipp, Karte } from "../ui";
 
-type P = Pick<OeffentlichesPaket, "kennzahlen" | "ressourcen" | "akteure" | "begriffe" | "ziel">;
+type P = Pick<OeffentlichesPaket, "kennzahlen" | "ressourcen" | "akteure" | "begriffe" | "ziel" | "glossar">;
+
+/** Spaltenkopf mit Infobox. */
+const Kopf = ({ paket, id, name, className }: { paket: P; id: string; name: string; className?: string }) => (
+  <span className={cn("inline-flex items-center gap-1", className)}>{name}<InfoTipp titel={name} text={infoText(paket, id)} /></span>
+);
 
 export function ZielLeiste({ ziel, text }: { ziel: ErgebnisDto["ziel"]; text: string }) {
   return (
@@ -61,9 +66,9 @@ export function Vergleichstabelle({ paket, gruppen, erg, meineGruppe, auswahl, w
     <div className="overflow-x-auto">
       <div role="table" className="min-w-[760px]">
         <div role="row" className="grid gap-3 bg-blau px-5 py-3 text-sm font-extrabold text-white" style={grid}>
-          <span>{paket.begriffe.akteur}</span><span className="pr-2 text-right">{paket.begriffe.gesamtwert}</span>
-          {spalten.map((k) => <span key={k.id}>{k.name}</span>)}
-          {budget && <span className="text-right">{budget.name}</span>}
+          <span>{paket.begriffe.akteur}</span><Kopf paket={paket} id="gesamtwert" name={paket.begriffe.gesamtwert} className="justify-end pr-2" />
+          {spalten.map((k) => <Kopf key={k.id} paket={paket} id={k.id} name={k.name} />)}
+          {budget && <Kopf paket={paket} id={budget.id} name={budget.name} className="justify-end" />}
         </div>
         {reihen.map((g) => {
           const a = paket.akteure.find((x) => x.id === g.akteur)!;
@@ -118,7 +123,7 @@ export function UrsachenTabelle({ paket, ergebnis }: { paket: P; ergebnis: Runde
       <table className="w-full min-w-[640px] border-collapse text-sm">
         <thead><tr className="bg-blau text-left text-white">
           <th className="px-3 py-2.5 font-extrabold">Ursache</th>
-          {spalten.map((k) => <th key={k} className="px-3 py-2.5 font-extrabold">{name(k)}</th>)}
+          {spalten.map((k) => <th key={k} className="px-3 py-2.5 font-extrabold"><Kopf paket={paket} id={k} name={name(k)} /></th>)}
           {!spalten.length && <th className="px-3 py-2.5 font-extrabold">Wirkung</th>}
         </tr></thead>
         <tbody>
@@ -141,10 +146,10 @@ export function UrsachenTabelle({ paket, ergebnis }: { paket: P; ergebnis: Runde
   );
 }
 
-export function KennzahlKachel({ titel, wert, detail, ton }: { titel: string; wert: string; detail?: string; ton?: "gut" | "warn" | "schlecht" }) {
+export function KennzahlKachel({ titel, wert, detail, ton, info }: { titel: string; wert: string; detail?: string; ton?: "gut" | "warn" | "schlecht"; info?: string }) {
   return (
     <Karte className="p-4">
-      <div className="text-xs text-grau">{titel}</div>
+      <div className="flex items-center gap-1 text-xs text-grau">{titel}<InfoTipp titel={titel} text={info} /></div>
       <div className="mt-1 flex items-center gap-2">
         {ton && <span className={cn("h-3 w-3 rounded-full", ton === "gut" ? "bg-gut" : ton === "warn" ? "bg-[#CA8A04]" : "bg-schlecht")} />}
         <span className="text-2xl font-extrabold tabular-nums">{wert}</span>
@@ -157,8 +162,10 @@ export function KennzahlKachel({ titel, wert, detail, ton }: { titel: string; we
 export function KennzahlErklaerungen({ paket }: { paket: P }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {paket.kennzahlen.map((k) => <Karte key={k.id} className="p-4"><div className="font-extrabold">{k.name}</div><p className="mt-1 text-sm text-grau-text">{k.erklaerung}</p></Karte>)}
-      {paket.ressourcen.map((r) => <Karte key={r.id} className="p-4"><div className="font-extrabold">{r.name}</div><p className="mt-1 text-sm text-grau-text">{ressource(r, r.proRunde)} je Runde. {r.uebertrag ? "Rest wird übertragen." : "Rest verfällt."}</p></Karte>)}
+      {[{ id: "gesamtwert", name: paket.begriffe.gesamtwert }, ...paket.kennzahlen, ...paket.ressourcen].map((k) => {
+        const text = infoText(paket, k.id);
+        return text ? <Karte key={k.id} className="p-4"><div className="font-extrabold">{k.name}</div><p className="mt-1 text-sm text-grau-text">{text}</p></Karte> : null;
+      })}
     </div>
   );
 }

@@ -161,6 +161,28 @@ ok(!bv.ursachen.some((u: { quelle: string }) => u.quelle.startsWith("Z2")), "Rot
 ok(erg.ziel.bedingungen.length === 3, "Firmenziel wird geprüft");
 ok((await api(helen, "POST", `${K}/runden/3/status`, { status: "offen" })).status === 409, "Runde 3 kann nicht vor Runde 2 starten");
 
+// Auswertung zurücknehmen und Bewertung korrigieren
+ok((await api(helen, "PUT", `${K}/runden/1/bewertungen/${delta.id}`, { wurf: 5, punkte: 3 })).status === 409, "Ausgewertete Runde lässt sich nicht nachbewerten");
+ok((await api(kai, "POST", `${K}/runden/0/status`, { status: "geschlossen" })).status === 409, "Runde 0 lässt sich nicht zurücknehmen, solange Runde 1 läuft");
+ok((await api(sara, "POST", `${K}/runden/1/status`, { status: "geschlossen" })).status === 403, "Teilnehmende können keine Auswertung zurücknehmen");
+ok((await api(kai, "POST", `${K}/runden/1/status`, { status: "geschlossen" })).status === 204, "Spielleitung nimmt die Auswertung von Runde 1 zurück");
+ok((await api(sara, "GET", `${K}/ergebnisse`)).data.bisRunde === 0, "Teilnehmende sehen wieder den Stand nach Runde 0");
+ok((await api(sara, "GET", K)).data.bewertungen.every((b: { runde: number }) => b.runde === 0), "Bewertungen von Runde 1 sind wieder verborgen");
+await api(kai, "PUT", `${K}/runden/1/bewertungen/${delta.id}`, { wurf: 5, punkte: 3 });
+await api(kai, "POST", `${K}/runden/1/status`, { status: "ausgewertet" });
+const dk = (await api(sara, "GET", `${K}/ergebnisse`)).data.gruppen.find((g: { gruppeId: string }) => g.gruppeId === delta.id).verlauf[1];
+ok(Math.abs(dk.gesamtwert - (dv.gesamtwert + 2)) < 1e-9, "Korrigierte Bewertung geht in den Teamwert ein (+1 Punkt = +2)");
+
+// Freigabe zurücknehmen
+await api(kai, "POST", `${K}/runden/2/status`, { status: "offen" });
+ok((await api(kai, "POST", `${K}/runden/1/status`, { status: "geschlossen" })).status === 409, "Runde 1 lässt sich nicht zurücknehmen, solange Runde 2 offen ist");
+ok((await api(kai, "POST", `${K}/runden/2/status`, { status: "gesperrt" })).status === 204, "Freigabe ohne Abgaben lässt sich zurücknehmen");
+ok((await api(kai, "POST", `${K}/runden/1/status`, { status: "geschlossen" })).status === 204, "Danach geht auch Runde 1 wieder zurück");
+await api(kai, "POST", `${K}/runden/1/status`, { status: "ausgewertet" });
+await api(kai, "POST", `${K}/runden/2/status`, { status: "offen" });
+await api(sara, "PUT", `${K}/runden/2/abgabe`, { entscheidung: { zusatz: [] }, begruendung: "Entwurf", abgeben: false });
+ok((await api(kai, "POST", `${K}/runden/2/status`, { status: "gesperrt" })).status === 409, "Mit Abgaben bleibt die Runde offen");
+
 console.log(fehler ? `\n${fehler} Fehler` : "\nAlle Prüfungen bestanden");
 await pool.end();
 process.exit(fehler ? 1 : 0);

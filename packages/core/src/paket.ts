@@ -10,6 +10,8 @@ export interface KennzahlDefinition {
   name: string;
   /** Kurze Erklärung für die Legende "Kennzahlen erklärt". */
   erklaerung: string;
+  /** Ausführlicher Text für die Infobox beim Drüberfahren. Fehlt er, gilt die Erklärung. */
+  info?: string;
   format: KennzahlFormat;
   min?: number;
   max?: number;
@@ -29,6 +31,8 @@ export interface RessourceDefinition {
   proRunde: number;
   /** Wird ein Rest in die nächste Runde übertragen? */
   uebertrag: boolean;
+  /** Text für die Infobox. Fehlt er, wird einer aus den Zahlen gebaut. */
+  erklaerung?: string;
 }
 
 export interface Akteur {
@@ -49,6 +53,8 @@ export interface Option {
 }
 
 export interface Zusatzmassnahme extends Option {
+  /** Was die Maßnahme ist. Sichtbar für Teilnehmende, deshalb ohne Wirkungen. */
+  beschreibung?: string;
   /** Braucht eine Partnergruppe, die das Gegenstück wählt. */
   partner?: { gegenstueck: string };
 }
@@ -84,6 +90,8 @@ export interface Spielpaket {
   /** Welche Fabrik das Paket ausführt. */
   fabrik: string;
   begriffe: { akteur: string; akteure: string; gesamtwert: string };
+  /** Infobox-Texte für weitere Werte, z. B. gesamtwert, fte, soll, zugang. */
+  glossar?: Record<string, string>;
   akteure: Akteur[];
   kennzahlen: KennzahlDefinition[];
   ressourcen: RessourceDefinition[];

@@ -2,8 +2,8 @@
 import { Check, ExternalLink } from "lucide-react";
 import type { OeffentlichesPaket, RessourceDefinition } from "@planspiel/core";
 import { cn } from "@/lib/cn";
-import { ressource } from "@/lib/kennzahl";
-import { Karte, Kosten } from "../ui";
+import { infoText, ressource } from "@/lib/kennzahl";
+import { InfoTipp, Karte, Kosten } from "../ui";
 
 export function Schrittleiste({ schritte, aktiv, setzen }: { schritte: string[]; aktiv: number; setzen: (i: number) => void }) {
   return (
@@ -80,19 +80,22 @@ export function OptionKarte({ kennung, titel, kosten, ressourcen, gewaehlt, waeh
   );
 }
 
-export function ZusatzKarte({ titel, kosten, ressourcen, aktiv, umschalten, gesperrt, children }: {
-  titel: string; kosten: Record<string, number>; ressourcen: RessourceDefinition[]; aktiv: boolean; umschalten: () => void; gesperrt?: boolean; children?: React.ReactNode;
+export function ZusatzKarte({ titel, beschreibung, kosten, ressourcen, aktiv, umschalten, gesperrt, children }: {
+  titel: string; beschreibung?: string; kosten: Record<string, number>; ressourcen: RessourceDefinition[]; aktiv: boolean; umschalten: () => void; gesperrt?: boolean; children?: React.ReactNode;
 }) {
   return (
     <div className={cn("rounded-[10px]", aktiv ? "border-2 border-navy bg-hell-aktiv" : "border border-grau-linie bg-white")}>
-      <button type="button" onClick={umschalten} disabled={gesperrt} aria-pressed={aktiv}
-        className={cn("flex min-h-16 w-full items-center gap-3 text-left disabled:cursor-default", aktiv ? "px-[13px] py-[11px]" : "px-3.5 py-3")}>
-        <span className={cn("flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px]", aktiv ? "bg-navy" : "border-[1.5px] border-[#9A9AA6] bg-white")}>
-          {aktiv && <Check className="h-3 w-3 text-white" strokeWidth={3.5} />}
-        </span>
-        <span className="flex-1 text-sm font-bold">{titel}</span>
-        <KostenPlaketten kosten={kosten} ressourcen={ressourcen} />
-      </button>
+      <div className={cn("flex items-center gap-1", aktiv ? "pr-[11px]" : "pr-3")}>
+        <button type="button" onClick={umschalten} disabled={gesperrt} aria-pressed={aktiv}
+          className={cn("flex min-h-16 min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default", aktiv ? "py-[11px] pl-[13px]" : "py-3 pl-3.5")}>
+          <span className={cn("flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px]", aktiv ? "bg-navy" : "border-[1.5px] border-[#9A9AA6] bg-white")}>
+            {aktiv && <Check className="h-3 w-3 text-white" strokeWidth={3.5} />}
+          </span>
+          <span className="flex-1 text-sm font-bold">{titel}</span>
+          <KostenPlaketten kosten={kosten} ressourcen={ressourcen} />
+        </button>
+        <InfoTipp titel={titel} text={beschreibung} className="text-navy" />
+      </div>
       {aktiv && children && <div className="px-3.5 pb-3">{children}</div>}
     </div>
   );
@@ -106,7 +109,7 @@ export function Ressourcenleiste({ ressourcen, verbraucht, verfuegbar }: { resso
         return (
           <div key={r.id}>
             <div className="flex justify-between gap-2 text-sm">
-              <span className="font-bold">{r.name}</span>
+              <span className="inline-flex items-center gap-1 font-bold">{r.name}<InfoTipp titel={r.name} text={infoText({ kennzahlen: [], ressourcen }, r.id)} /></span>
               <span className={ueber ? "font-extrabold text-schlecht" : "text-grau"}>{ressource(r, v)} von {ressource(r, max)}</span>
             </div>
             <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#E6E6E6]">

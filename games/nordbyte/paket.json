@@ -9,6 +9,12 @@
   "akteure": "Abteilungen",
   "gesamtwert": "Teamwert"
  },
+ "glossar": {
+  "gesamtwert": "Gesamtnote eurer Abteilung. Er setzt sich zusammen aus Kapazität (30 %), Kompetenz (30 %), Klima (20 %) und Recht (20 %), plus 2 Punkte je Begründungspunkt aus allen Runden. Klickt auf den Wert, dann seht ihr die Rechnung.",
+  "fte": "Besetzte Stellen in Vollzeitäquivalenten (FTE). Zwei halbe Stellen zählen zusammen als eine.",
+  "soll": "Stellen, die die Abteilung laut Planung braucht. Steigt das Soll, sinkt die Kapazität, auch wenn niemand geht.",
+  "zugang": "Stellen, die schon zugesagt sind, aber erst in der nächsten Runde anfangen, zum Beispiel nach einer Einstellung mit Vorlauf."
+ },
  "akteure": [
   {
    "id": "cloud",
@@ -73,7 +79,8 @@
    "max": 1,
    "gutAb": 0.9,
    "richtung": "hoeher_besser",
-   "inTabelle": true
+   "inTabelle": true,
+   "info": "Wie viele der geplanten Stellen (Soll) tatsächlich besetzt sind, in Prozent. Ab 90 % ist die Abteilung arbeitsfähig, und das gehört auch zum gemeinsamen Ziel. Steigt durch neue Leute und Zugänge, sinkt durch Abgänge oder wenn das Soll steigt."
   },
   {
    "id": "komp",
@@ -83,7 +90,8 @@
    "min": 0,
    "max": 100,
    "richtung": "hoeher_besser",
-   "inTabelle": true
+   "inTabelle": true,
+   "info": "Wie gut das Team fachlich aufgestellt ist, auf einer Skala von 0 bis 100. Steigt vor allem durch Qualifizierung und Weiterbildung. Sinkt, wenn erfahrene Leute gehen oder neue erst eingearbeitet werden müssen."
   },
   {
    "id": "klima",
@@ -94,7 +102,8 @@
    "max": 10,
    "gutAb": 7,
    "richtung": "hoeher_besser",
-   "inTabelle": true
+   "inTabelle": true,
+   "info": "Zufriedenheit und Bindung im Team, von 1 bis 10. Ab 7 ist die Abteilung vor Abwerbung sicher. Darunter drohen Abgänge, wenn ein schlechtes Ereignis kommt."
   },
   {
    "id": "recht",
@@ -109,7 +118,8 @@
     "Rot"
    ],
    "richtung": "niedriger_besser",
-   "inTabelle": true
+   "inTabelle": true,
+   "info": "Ampel für rechtliche Risiken, etwa bei Verträgen, Fremdpersonal, Kündigungen oder Pflichtarbeitsplätzen. Grün heißt sauber, Gelb heißt Risiko. Rot kostet in der nächsten Runde 10 T€ Budget und 1 Punkt Klima. Am Ende darf keine Abteilung auf Rot stehen."
   }
  ],
  "ressourcen": [
@@ -118,14 +128,16 @@
    "name": "Budget",
    "einheit": "T€",
    "proRunde": 30,
-   "uebertrag": true
+   "uebertrag": true,
+   "erklaerung": "Geld für Maßnahmen, in Tausend Euro. Jede Runde kommen 30 T€ dazu. Was ihr nicht ausgebt, wird in die nächste Runde übertragen."
   },
   {
    "id": "fz",
    "name": "Führungszeit",
    "einheit": "FZ",
    "proRunde": 10,
-   "uebertrag": false
+   "uebertrag": false,
+   "erklaerung": "Führungszeit: wie viel Zeit ihr als Führungskraft in einer Runde für Maßnahmen habt. Jede Runde gibt es 10 FZ. Was ihr nicht nutzt, verfällt."
   }
  ],
  "ziel": {
@@ -916,6 +928,7 @@
   {
    "key": "Z1",
    "label": "Mitarbeitergespräche führen",
+   "beschreibung": "Ihr nehmt euch als Führungskraft Zeit für Einzelgespräche mit dem Team: Erwartungen klären, Feedback geben, Sorgen früh erkennen.",
    "kosten": {
     "budget": 0,
     "fz": 2
@@ -927,6 +940,7 @@
   {
    "key": "Z2",
    "label": "Rotation: 1 Stelle an eine Partnerabteilung ausleihen",
+   "beschreibung": "Ihr gebt für diese Runde eine Person an eine andere Abteilung ab. Sie sammelt dort Erfahrung, fehlt aber bei euch. Klappt nur, wenn die Partnerabteilung gleichzeitig Z3 wählt und euch als Partner einträgt.",
    "kosten": {
     "budget": 0,
     "fz": 2
@@ -942,6 +956,7 @@
   {
    "key": "Z3",
    "label": "Rotation: 1 Stelle von einer Partnerabteilung erhalten",
+   "beschreibung": "Ihr bekommt für diese Runde eine Person aus einer anderen Abteilung. Klappt nur, wenn die Partnerabteilung gleichzeitig Z2 wählt und euch als Partner einträgt.",
    "kosten": {
     "budget": 0,
     "fz": 1
@@ -956,6 +971,7 @@
   {
    "key": "Z4",
    "label": "Interner Weiterbildungstag",
+   "beschreibung": "Ein interner Schulungstag für das ganze Team, zum Beispiel zu einem neuen Tool, Verfahren oder Thema aus dem Projekt.",
    "kosten": {
     "budget": 3,
     "fz": 1
@@ -967,6 +983,7 @@
   {
    "key": "Z5",
    "label": "Teamevent",
+   "beschreibung": "Eine gemeinsame Aktivität außerhalb des Arbeitsalltags, zum Beispiel Essen gehen oder ein Ausflug.",
    "kosten": {
     "budget": 2,
     "fz": 1
@@ -978,6 +995,7 @@
   {
    "key": "Z6",
    "label": "Rechtsberatung durch HR einholen",
+   "beschreibung": "Ihr lasst eine heikle Personalfrage von der HR-Abteilung rechtlich prüfen, bevor ihr handelt, zum Beispiel bei Verträgen, Fremdpersonal oder Kündigungen.",
    "kosten": {
     "budget": 1,
     "fz": 1

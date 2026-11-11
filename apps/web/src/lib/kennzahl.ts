@@ -32,3 +32,14 @@ export function ressource(r: RessourceDefinition | undefined, v: number) {
 }
 
 export const AMPEL_TON = ["gut", "warn", "schlecht"] as const;
+
+type MitInfos = { kennzahlen: KennzahlDefinition[]; ressourcen: RessourceDefinition[]; glossar?: Record<string, string> };
+
+/** Text für die Infobox zu einer Kennzahl, Ressource oder einem Begriff aus dem Glossar. */
+export function infoText(p: MitInfos, id: string): string | undefined {
+  const k = p.kennzahlen.find((x) => x.id === id);
+  if (k) return k.info ?? k.erklaerung;
+  const r = p.ressourcen.find((x) => x.id === id);
+  if (r) return r.erklaerung ?? `${ressource(r, r.proRunde)} je Runde. ${r.uebertrag ? "Rest wird übertragen." : "Rest verfällt."}`;
+  return p.glossar?.[id];
+}

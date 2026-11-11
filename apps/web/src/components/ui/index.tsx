@@ -1,6 +1,7 @@
 /** Grundbausteine im Foliendesign: dunkelblau, graue Karten, runde Plaketten. */
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
-import { Loader2 } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { createPortal } from "react-dom";
+import { Info, Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 type Variante = "primaer" | "sekundaer" | "leise" | "gefahr";
@@ -123,5 +124,48 @@ export function Tabs<T extends string>({ wert, setzen, reiter }: { wert: T; setz
         </button>
       ))}
     </div>
+  );
+}
+
+/**
+ * Kleines Info-Symbol mit Erklärung beim Drüberfahren, beim Fokussieren per Tastatur
+ * und beim Antippen. Die Box hängt am Seitenende, damit Tabellen sie nicht abschneiden.
+ */
+export function InfoTipp({ titel, text, className }: { titel?: string; text?: ReactNode; className?: string }) {
+  const knopf = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const [pos, setPos] = useState<{ x: number; y: number; oben: boolean } | null>(null);
+  useEffect(() => {
+    if (!pos) return;
+    const weg = () => setPos(null);
+    window.addEventListener("scroll", weg, true);
+    window.addEventListener("resize", weg);
+    return () => { window.removeEventListener("scroll", weg, true); window.removeEventListener("resize", weg); };
+  }, [pos]);
+  if (!text) return null;
+  const zeigen = () => {
+    const r = knopf.current?.getBoundingClientRect();
+    if (!r) return;
+    const oben = r.bottom + 180 > window.innerHeight;
+    setPos({ x: Math.min(Math.max(r.left + r.width / 2, 140), window.innerWidth - 140), y: oben ? r.top - 6 : r.bottom + 6, oben });
+  };
+  return (
+    <>
+      <button ref={knopf} type="button" aria-label={titel ? `Was bedeutet ${titel}?` : "Erklärung"} aria-describedby={pos ? id : undefined}
+        onMouseEnter={zeigen} onMouseLeave={() => setPos(null)} onFocus={zeigen} onBlur={() => setPos(null)}
+        onKeyDown={(e) => e.key === "Escape" && setPos(null)}
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (pos) setPos(null); else zeigen(); }}
+        className={cn("inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full align-middle opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2", className)}>
+        <Info className="h-3.5 w-3.5" />
+      </button>
+      {pos && createPortal(
+        <div id={id} role="tooltip" style={{ position: "fixed", left: pos.x, top: pos.y, transform: `translate(-50%, ${pos.oben ? "-100%" : "0"})` }}
+          className="pointer-events-none z-50 w-64 max-w-[calc(100vw-24px)] rounded-lg bg-tinte px-3 py-2 text-left text-xs font-medium normal-case leading-relaxed tracking-normal text-white shadow-lg">
+          {titel && <div className="mb-0.5 font-extrabold">{titel}</div>}
+          {text}
+        </div>,
+        document.body,
+      )}
+    </>
   );
 }

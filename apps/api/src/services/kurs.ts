@@ -235,6 +235,12 @@ export async function rundeStatusSetzen(kursId: string, benutzerId: string, nr: 
   if (!erlaubterUebergang(r.status, status)) throw konflikt(`Von "${r.status}" nach "${status}" geht nicht`);
   if (status === "offen" && r.status === "gesperrt" && runden.some((x) => x.nr < nr && x.status !== "ausgewertet"))
     throw konflikt("Erst die vorige Runde auswerten");
+  // Auswertung zurücknehmen geht nur, solange noch keine spätere Runde läuft.
+  if (r.status === "ausgewertet" && status === "geschlossen" && runden.some((x) => x.nr > nr && x.status !== "gesperrt"))
+    throw konflikt(`Erst Runde ${nr + 1} wieder sperren`);
+  // Freigabe zurücknehmen geht nur, solange niemand etwas gespeichert hat.
+  if (r.status === "offen" && status === "gesperrt" && (await repo.abgaben.liste(kursId)).some((a) => a.runde === nr))
+    throw konflikt("In dieser Runde gibt es schon Abgaben. Schließ die Abgabe stattdessen.");
   await repo.runden.setzen(kursId, nr, status);
 }
 
@@ -253,6 +259,8 @@ export async function bewerten(kursId: string, benutzerId: string, nr: number, g
   if (b.punkte < 0 || b.punkte > max) throw ungueltig(`Punkte zwischen 0 und ${max}`);
   if (b.wurf !== null && !sp.paket.zufall.some((z) => z.wurf === b.wurf)) throw ungueltig("Ungültiger Wurf");
   if (!(await repo.gruppen.liste(kursId)).some((g) => g.id === gruppeId)) throw nichtGefunden("Gruppe nicht gefunden");
+  if ((await repo.runden.liste(kursId)).find((r) => r.nr === nr)?.status === "ausgewertet")
+    throw konflikt("Die Runde ist ausgewertet. Nimm erst die Auswertung zurück.");
   await repo.bewertungen.speichern(kursId, gruppeId, nr, { wurf: b.wurf, punkte: b.punkte, korrektur: b.korrektur ?? {}, kommentar: b.kommentar ?? "" });
 }
 
