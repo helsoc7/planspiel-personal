@@ -1,4 +1,7 @@
 import { ABGABE_STATUS_LABEL } from "@planspiel/core";
+import { KriterienListe } from "@/components/spiel/Kriterien";
+import { Loesung } from "@/components/spiel/Loesung";
+import { FormatText } from "@/components/ui/Formatierung";
 import { Chip, Karte, Leer, Seitentitel } from "@/components/ui";
 import { useKurs } from "../kontext";
 
@@ -32,11 +35,16 @@ export function Auftraege() {
                 <div className="font-bold">Auswertung</div>
                 {b ? <>
                   <div className="mt-1">{w ? `Würfel ${w.wurf}: ${w.label}` : "Kein Würfel"}</div>
-                  {b.kommentar && <div className="mt-1 text-grau-text">„{b.kommentar}“</div>}
+                  {!!rd.kriterien?.length && <div className="mt-2"><KriterienListe kriterien={rd.kriterien} erfuellt={b.kriterien} /></div>}
+                  {b.kommentar && <div className="mt-2 text-grau-text">„{b.kommentar}“</div>}
                 </> : <div className="mt-1 text-grau">Noch nicht ausgewertet</div>}
               </div>
             </div>
-            {a?.begruendung && <details className="mt-3 text-sm"><summary className="cursor-pointer font-bold text-navy">Eure Begründung</summary><p className="mt-2 whitespace-pre-line">{a.begruendung}</p></details>}
+            {a?.begruendung && <details className="mt-3 text-sm"><summary className="cursor-pointer font-bold text-navy">Eure Begründung</summary><FormatText text={a.begruendung} className="mt-2 rounded-lg bg-white p-3" /></details>}
+            {(rd.loesung || rd.optionen.some((x) => x.hinweis)) && (
+              <details className="mt-3 text-sm"><summary className="cursor-pointer font-bold text-navy">Musterlösung und Erklärung</summary>
+                <div className="mt-2"><Loesung runde={rd} gewaehlt={a?.entscheidung.option ?? undefined} /></div></details>
+            )}
           </Karte>
         );
       })}

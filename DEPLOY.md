@@ -130,18 +130,51 @@ Datenbank-Migrationen laufen beim Start der API automatisch. Laufende Kurse blei
 Der Dienst `backup` sichert die Datenbank beim Start und danach jede Nacht gegen 3 Uhr UTC
 nach `/opt/planspiel/backups/` und löscht Sicherungen, die älter als `BACKUP_TAGE` (Standard 14) sind.
 
+**Wichtig:** Diese Sicherungen liegen auf demselben Server. Fällt der Server aus, sind sie mit weg.
+Deshalb zusätzlich eine externe Kopie einrichten (8.1).
+
 ```bash
 ls -lh /opt/planspiel/backups/
-docker compose -f docker-compose.prod.yml logs backup        # "Sicherung erstellt" oder "FEHLER"
+docker compose -f docker-compose.prod.yml logs backup        # "Sicherung erstellt", "Externe Kopie hochgeladen" oder "FEHLER"
+docker compose -f docker-compose.prod.yml restart backup     # sofort eine Sicherung auslösen
 ```
 
-Die Sicherungen liegen auf demselben Server. Ab und zu eine Kopie auf den eigenen Rechner holen:
+### 8.1 Externe Kopie in Cloudflare R2 einrichten
 
-```bash
-scp root@SERVER-IP:/opt/planspiel/backups/planspiel-*.sql.gz ~/Backups/planspiel/
-```
+R2 ist ein S3-kompatibler Speicher, bis 10 GB kostenlos. Andere S3-Anbieter (Backblaze B2,
+Hetzner Object Storage) gehen genauso, dann `BACKUP_S3_ANBIETER` und `BACKUP_S3_ENDPOINT` anpassen.
 
-Wiederherstellen (überschreibt den aktuellen Stand der Datenbank):
+1. Cloudflare-Dashboard → **R2 Object Storage** → **Create bucket**, Name z. B. `planspiel-backups`.
+2. **R2 → Manage API tokens → Create API token**: Berechtigung *Object Read & Write*, nur für diesen Bucket.
+   Notieren: *Access Key ID*, *Secret Access Key* und den Endpoint `https://<ACCOUNT-ID>.r2.cloudflarestorage.com`.
+3. In der `.env` auf dem Server eintragen:
+
+   ```
+   BACKUP_S3_ANBIETER=Cloudflare
+   BACKUP_S3_ENDPOINT=https://<ACCOUNT-ID>.r2.cloudflarestorage.com
+   BACKUP_S3_REGION=auto
+   BACKUP_S3_BUCKET=planspiel-backups
+   BACKUP_S3_KEY_ID=<Access Key ID>
+   BACKUP_S3_SECRET=<Secret Access Key>
+   BACKUP_PASSWORT=<Ausgabe von: openssl rand -hex 24>
+   ```
+
+   `BACKUP_PASSWORT` verschlüsselt die externe Kopie. **Im Passwortmanager ablegen**, nicht nur auf dem Server:
+   Ohne das Passwort lässt sich die Kopie nicht mehr öffnen.
+4. Übernehmen und testen:
+
+   ```bash
+   docker compose -f docker-compose.prod.yml up -d backup
+   docker compose -f docker-compose.prod.yml logs backup    # "Externe Kopie hochgeladen: planspiel-….sql.gz.enc"
+   ```
+
+   Im Cloudflare-Dashboard liegt die Datei danach im Bucket unter `planspiel/`.
+
+Externe Kopien werden nach `BACKUP_TAGE_EXTERN` Tagen (Standard 60) gelöscht.
+
+### 8.2 Wiederherstellen
+
+Aus einer lokalen Sicherung (überschreibt den aktuellen Stand der Datenbank):
 
 ```bash
 cd /opt/planspiel
@@ -149,6 +182,22 @@ docker compose -f docker-compose.prod.yml stop api
 gunzip -c backups/planspiel-2026-11-20_0300.sql.gz | docker compose -f docker-compose.prod.yml exec -T db psql -U planspiel -d planspiel
 docker compose -f docker-compose.prod.yml start api
 ```
+
+Aus der externen Kopie, z. B. nach einem Totalausfall auf einem neuen Server (Schritte 1 bis 6 vorher erledigen):
+
+1. Die neueste `.enc`-Datei im Cloudflare-Dashboard herunterladen und auf den Server kopieren:
+   `scp planspiel-….sql.gz.enc administrator@SERVER-IP:/opt/planspiel/backups/`
+2. Entschlüsseln und einspielen (fragt nach dem `BACKUP_PASSWORT`):
+
+   ```bash
+   cd /opt/planspiel
+   docker compose -f docker-compose.prod.yml stop api
+   openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in backups/planspiel-….sql.gz.enc \
+     | gunzip | docker compose -f docker-compose.prod.yml exec -T db psql -U planspiel -d planspiel
+   docker compose -f docker-compose.prod.yml start api
+   ```
+
+Die Anmeldungen bleiben dabei gültig, solange `JWT_SECRET` gleich ist. Ist er neu, melden sich alle einmal neu an.
 
 ## Wenn etwas nicht klappt
 

@@ -4,7 +4,7 @@
  */
 import { randomInt, randomBytes } from "node:crypto";
 import {
-  erlaubterUebergang, type AbgabeEingabe, type AbgabeStatus, type BewertungEingabe, type Entscheidung, type ErgebnisDto,
+  ausschluesse, erlaubterUebergang, maxZeichen, sichtbareZeichen, type AbgabeEingabe, type AbgabeStatus, type BewertungEingabe, type Entscheidung, type ErgebnisDto,
   type CodeArt, type GruppenEntscheidung, type KursDaten, type KursKurz, type RundenEingabe, type RundenStatus,
 } from "@planspiel/core";
 import { hash } from "../auth";
@@ -117,7 +117,10 @@ export async function spielFuerKurs(kursId: string, benutzerId: string) {
   const { kurs, rolle } = await zugang(kursId, benutzerId);
   const { oeffentlich } = await import("@planspiel/core");
   const p = await paket(kurs.spiel_id, kurs.spiel_version);
-  return rolle === "leitung" ? p : oeffentlich(p);
+  if (rolle === "leitung") return p;
+  // Musterlösung und Hinweise nur für Runden, die schon ausgewertet sind
+  const ausgewertet = (await repo.runden.liste(kursId)).filter((r) => r.status === "ausgewertet").map((r) => r.nr);
+  return oeffentlich(p, Math.max(-1, ...ausgewertet));
 }
 
 /** Berechnet alle Gruppen. vorschau: laufende Runde schon einrechnen (nur Spielleitung). */
@@ -209,6 +212,10 @@ export async function abgabeSpeichern(kursId: string, benutzerId: string, nr: nu
   for (const k of ent.zusatz) if (!sp.paket.zusatz.some((x) => x.key === k)) throw ungueltig(`Unbekannte Zusatzmaßnahme ${k}`);
   if (e.abgeben && rd.optionen.length > 0 && !ent.option) throw ungueltig("Bitte eine Hauptentscheidung wählen");
   if (e.abgeben && rd.optionen.length === 0 && ent.zusatz.length) throw ungueltig("In dieser Runde gibt es keine Zusatzmaßnahmen");
+  const paar = ausschluesse(sp.paket.zusatz, ent.zusatz)[0];
+  if (paar) throw ungueltig(`${paar[0]} und ${paar[1]} können nicht zusammen gewählt werden`);
+  const max = maxZeichen(sp.paket, nr);
+  if (sichtbareZeichen(e.begruendung ?? "") > max) throw ungueltig(`Die Begründung ist zu lang: höchstens ${max} Zeichen`);
   const gruppen = await repo.gruppen.liste(kursId);
   for (const [k, gid] of Object.entries(ent.partner ?? {})) {
     if (!ent.zusatz.includes(k)) continue;
@@ -258,10 +265,15 @@ export async function bewerten(kursId: string, benutzerId: string, nr: number, g
   const max = sp.paket.runden[nr]?.maxPunkte ?? 3;
   if (b.punkte < 0 || b.punkte > max) throw ungueltig(`Punkte zwischen 0 und ${max}`);
   if (b.wurf !== null && !sp.paket.zufall.some((z) => z.wurf === b.wurf)) throw ungueltig("Ungültiger Wurf");
+  // Ohne Angabe bleiben die bisher abgehakten Kriterien stehen (z. B. wenn nur gewürfelt wird)
+  const alt = b.kriterien === undefined ? (await repo.bewertungen.liste(kursId)).find((x) => x.gruppeId === gruppeId && x.runde === nr) : undefined;
+  const kriterien = [...new Set(b.kriterien ?? alt?.kriterien ?? [])].sort((x, y) => x - y);
+  const anzahl = sp.paket.runden[nr]?.kriterien?.length ?? 0;
+  if (kriterien.some((k) => k >= anzahl)) throw ungueltig("Unbekanntes Bewertungskriterium");
   if (!(await repo.gruppen.liste(kursId)).some((g) => g.id === gruppeId)) throw nichtGefunden("Gruppe nicht gefunden");
   if ((await repo.runden.liste(kursId)).find((r) => r.nr === nr)?.status === "ausgewertet")
     throw konflikt("Die Runde ist ausgewertet. Nimm erst die Auswertung zurück.");
-  await repo.bewertungen.speichern(kursId, gruppeId, nr, { wurf: b.wurf, punkte: b.punkte, korrektur: b.korrektur ?? {}, kommentar: b.kommentar ?? "" });
+  await repo.bewertungen.speichern(kursId, gruppeId, nr, { wurf: b.wurf, punkte: b.punkte, korrektur: b.korrektur ?? {}, kommentar: b.kommentar ?? "", kriterien });
 }
 
 export async function wuerfeln(kursId: string, benutzerId: string, nr: number) {

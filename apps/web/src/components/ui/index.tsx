@@ -156,7 +156,7 @@ export function InfoTipp({ titel, text, className, breit }: { titel?: string; te
         onMouseEnter={zeigen} onMouseLeave={() => setPos(null)} onFocus={zeigen} onBlur={() => setPos(null)}
         onKeyDown={(e) => e.key === "Escape" && setPos(null)}
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (pos) setPos(null); else zeigen(); }}
-        className={cn("inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full align-middle opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2", className)}>
+        className={cn("inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full align-middle opacity-60 print:hidden transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2", className)}>
         <Info className="h-3.5 w-3.5" />
       </button>
       {pos && createPortal(

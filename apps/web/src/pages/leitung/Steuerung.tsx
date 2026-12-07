@@ -2,8 +2,11 @@ import { useEffect, useState } from "react";
 import { Dices, Dice1, Dice2, Dice3, Dice4, Dice5, Dice6, Play, Lock, BarChart3, RotateCcw, Check, Undo2, PencilLine } from "lucide-react";
 import { ABGABE_STATUS_LABEL, RUNDEN_STATUS_LABEL, type AbgabeDto, type BewertungDto, type GruppeDto, type RundenStatus } from "@planspiel/core";
 import { api } from "@/api/client";
+import { Loesung } from "@/components/spiel/Loesung";
 import { Ereigniskarte } from "@/components/spiel/Runde";
 import { Auswahl, Button, Chip, Eingabe, Hinweis, InfoTipp, Karte, Leer, Seitentitel } from "@/components/ui";
+import { FormatText } from "@/components/ui/Formatierung";
+import { sichtbareZeichen } from "@planspiel/core";
 import { cn } from "@/lib/cn";
 import { aktuelleRunde, useKurs } from "../kontext";
 
@@ -90,7 +93,13 @@ export function Steuerung() {
         )}
         {fehler && <Hinweis ton="schlecht">{fehler}</Hinweis>}
         <details className="rounded-lg bg-white p-3"><summary className="cursor-pointer text-sm font-bold text-navy">Ereigniskarte anzeigen</summary><div className="mt-3"><Ereigniskarte runde={rd} akteure={spiel.akteure} /></div></details>
+        {rd.loesung && <details className="rounded-lg bg-white p-3"><summary className="cursor-pointer text-sm font-bold text-navy">Musterlösung und Erwartungshorizont</summary>
+          <p className="mt-2 text-sm text-grau-text"><span className="font-bold">Bewertung: </span>{rd.bewertung}</p>
+          <div className="mt-3"><Loesung runde={rd} /></div>
+          <p className="mt-2 text-xs text-grau">Teilnehmende sehen das erst, wenn die Runde ausgewertet ist.</p></details>}
       </Karte>
+
+      {st !== "gesperrt" && <Bewertungsuebersicht nr={nr} />}
 
       <div className="flex flex-col gap-3">
         {d.gruppen.map((g) => <GruppenZeile key={`${g.id}-${nr}`} g={g} nr={nr} abgabe={abg(g)} bewertung={bew(g)} gesperrt={st === "gesperrt"} ausgewertet={st === "ausgewertet"} />)}
@@ -106,22 +115,31 @@ function GruppenZeile({ g, nr, abgabe, bewertung, gesperrt, ausgewertet }: { g: 
   const [wurf, setWurf] = useState(bewertung?.wurf ?? null);
   const [punkte, setPunkte] = useState(bewertung?.punkte ?? 0);
   const [kommentar, setKommentar] = useState(bewertung?.kommentar ?? "");
+  const [kriterien, setKriterien] = useState<number[]>(bewertung?.kriterien ?? []);
+  const mitKriterien = !!rd.kriterien?.length;
   const [gespeichert, setGespeichert] = useState(false);
   const [fehler, setFehler] = useState("");
-  useEffect(() => { setWurf(bewertung?.wurf ?? null); setPunkte(bewertung?.punkte ?? 0); setKommentar(bewertung?.kommentar ?? ""); }, [bewertung?.wurf, bewertung?.punkte, bewertung?.kommentar]);
+  useEffect(() => { setWurf(bewertung?.wurf ?? null); setPunkte(bewertung?.punkte ?? 0); setKommentar(bewertung?.kommentar ?? ""); setKriterien(bewertung?.kriterien ?? []); },
+    [bewertung?.wurf, bewertung?.punkte, bewertung?.kommentar, bewertung?.kriterien?.join()]);
 
   const o = rd.optionen.find((x) => x.key === abgabe?.entscheidung.option);
   const karte = spiel.zufall.find((z) => z.wurf === wurf);
   const mitglieder = d.mitglieder.filter((m) => m.gruppeId === g.id).map((m) => m.name).join(", ");
 
-  async function speichern(neuWurf = wurf, neuPunkte = punkte) {
+  async function speichern(neuWurf = wurf, neuPunkte = punkte, neuKriterien = kriterien) {
     setFehler("");
     try {
-      await api.bewerten(id, nr, g.id, { wurf: neuWurf, punkte: neuPunkte, kommentar });
+      await api.bewerten(id, nr, g.id, { wurf: neuWurf, punkte: neuPunkte, kommentar, kriterien: neuKriterien });
       setGespeichert(true); setTimeout(() => setGespeichert(false), 1500);
       await neu();
     } catch (e) { setFehler((e as Error).message); }
   }
+  // Jedes erfüllte Kriterium ist ein Punkt
+  const kriteriumUmschalten = (i: number) => {
+    const neu = kriterien.includes(i) ? kriterien.filter((x) => x !== i) : [...kriterien, i].sort((x, y) => x - y);
+    const p = Math.min(neu.length, rd.maxPunkte);
+    setKriterien(neu); setPunkte(p); speichern(wurf, p, neu);
+  };
   const abgabeStatus = async (s: "freigegeben" | "zurueckgegeben") => { if (abgabe) { await api.abgabeStatus(id, abgabe.id, s); await neu(); } };
 
   return (
@@ -145,8 +163,13 @@ function GruppenZeile({ g, nr, abgabe, bewertung, gesperrt, ausgewertet }: { g: 
               const z = spiel.zusatz.find((x) => x.key === k); const p = abgabe.entscheidung.partner?.[k];
               return `${z?.label ?? k}${p ? ` (mit ${d.gruppen.find((x) => x.id === p)?.name})` : ""}`;
             }).join(", ")}</div>}
-            {abgabe?.begruendung
-              ? <details><summary className="cursor-pointer font-bold text-navy">Begründung lesen</summary><p className="mt-2 whitespace-pre-line rounded-lg bg-grau-flaeche p-3">{abgabe.begruendung}</p></details>
+            {abgabe?.begruendung?.trim()
+              ? <div className="rounded-lg border border-grau-linie">
+                  <div className="flex items-center justify-between border-b border-grau-linie bg-grau-flaeche px-3 py-1.5 text-xs text-grau-text">
+                    <span className="font-bold">Begründung</span><span className="tabular-nums">{sichtbareZeichen(abgabe.begruendung).toLocaleString("de-DE")} Zeichen</span>
+                  </div>
+                  <FormatText text={abgabe.begruendung} className="max-h-96 overflow-y-auto px-4 py-3 text-[15px]" />
+                </div>
               : <div className="text-grau">Noch keine Begründung</div>}
             {abgabe && abgabe.status === "abgegeben" && !ausgewertet && (
               <div className="flex gap-2">
@@ -173,11 +196,25 @@ function GruppenZeile({ g, nr, abgabe, bewertung, gesperrt, ausgewertet }: { g: 
               </div>
               <div className="flex flex-col gap-1">
                 <label htmlFor={`p-${g.id}`} className="text-xs font-bold text-grau-text">Punkte</label>
-                <Auswahl id={`p-${g.id}`} value={punkte} disabled={ausgewertet} onChange={(e) => { setPunkte(+e.target.value); speichern(wurf, +e.target.value); }}>
-                  {Array.from({ length: rd.maxPunkte + 1 }, (_, i) => <option key={i} value={i}>{i} von {rd.maxPunkte}</option>)}
-                </Auswahl>
+                {mitKriterien
+                  ? <div id={`p-${g.id}`} className="flex min-h-11 items-center rounded-lg border border-grau-rahmen bg-white px-3 font-extrabold tabular-nums">{punkte} von {rd.maxPunkte}</div>
+                  : <Auswahl id={`p-${g.id}`} value={punkte} disabled={ausgewertet} onChange={(e) => { setPunkte(+e.target.value); speichern(wurf, +e.target.value); }}>
+                      {Array.from({ length: rd.maxPunkte + 1 }, (_, i) => <option key={i} value={i}>{i} von {rd.maxPunkte}</option>)}
+                    </Auswahl>}
               </div>
             </div>
+            {mitKriterien && (
+              <fieldset className="rounded-md bg-white px-3 py-2">
+                <legend className="sr-only">Bewertungskriterien {g.name}</legend>
+                <div className="mb-1 text-xs font-bold text-grau-text">Kriterien abhaken, jedes gibt einen Punkt</div>
+                {rd.kriterien!.map((k, i) => (
+                  <label key={i} className={cn("flex min-h-9 cursor-pointer items-start gap-2 py-1 text-sm", ausgewertet && "cursor-default")}>
+                    <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-navy" checked={kriterien.includes(i)} disabled={ausgewertet} onChange={() => kriteriumUmschalten(i)} />
+                    <span>{k}</span>
+                  </label>
+                ))}
+              </fieldset>
+            )}
             {karte && <p className="rounded-md bg-white px-2.5 py-1.5 text-xs text-grau-text"><span className="font-bold text-tinte">{karte.wurf} · {karte.label}: </span>{karte.text}</p>}
             <label htmlFor={`k-${g.id}`} className="text-xs font-bold text-grau-text">Kommentar für die Gruppe</label>
             <Eingabe id={`k-${g.id}`} value={kommentar} disabled={ausgewertet} onChange={(e) => setKommentar(e.target.value)} onBlur={() => kommentar !== (bewertung?.kommentar ?? "") && speichern()} />
@@ -228,5 +265,49 @@ function WuerfelLegende({ zufall }: { zufall: { wurf: number; label: string; tex
         {zufall.map((z) => <li key={z.wurf}><span className="font-extrabold">{z.wurf} · {z.label}:</span> {z.text}</li>)}
       </ul>
     </div>
+  );
+}
+
+/** Kompakte Übersicht der Runde: wer hat was entschieden, welche Kriterien erfüllt, Punkte und Würfel. */
+function Bewertungsuebersicht({ nr }: { nr: number }) {
+  const { daten: d, spiel } = useKurs();
+  const rd = spiel.runden[nr];
+  const kriterien = rd.kriterien ?? [];
+  const gruppen = [...d.gruppen].sort((a, b) => a.name.localeCompare(b.name));
+  return (
+    <Karte weiss className="overflow-x-auto">
+      <table className="w-full min-w-[640px] border-collapse text-sm">
+        <caption className="px-4 pb-1 pt-3 text-left text-base font-extrabold">Bewertung auf einen Blick</caption>
+        <thead>
+          <tr className="border-b-2 border-tinte text-left align-bottom">
+            <th className="px-4 py-2">Gruppe</th>
+            {rd.optionen.length > 0 && <th className="px-2 py-2">Wahl</th>}
+            {kriterien.map((k, i) => <th key={i} className="max-w-[9rem] px-2 py-2 text-xs font-bold leading-tight text-grau-text">{k}</th>)}
+            <th className="px-2 py-2 text-right">Punkte</th>
+            <th className="px-4 py-2 text-right">Würfel</th>
+          </tr>
+        </thead>
+        <tbody>
+          {gruppen.map((g) => {
+            const a = d.abgaben.find((x) => x.gruppeId === g.id && x.runde === nr);
+            const b = d.bewertungen.find((x) => x.gruppeId === g.id && x.runde === nr);
+            return (
+              <tr key={g.id} className="border-b border-grau-linie">
+                <td className="px-4 py-2"><span className="font-bold">{g.name}</span> <span className="text-grau">· {spiel.akteure.find((x) => x.id === g.akteur)?.kurz}</span>
+                  {(!a || a.status === "entwurf") && <span className="ml-2 text-xs text-warn">keine Abgabe</span>}</td>
+                {rd.optionen.length > 0 && <td className="px-2 py-2 font-bold">{a?.entscheidung.option ?? "–"}</td>}
+                {kriterien.map((_, i) => (
+                  <td key={i} className="px-2 py-2">{b?.kriterien.includes(i)
+                    ? <Check className="h-4 w-4 text-gut" aria-label="erfüllt" />
+                    : <span className="text-grau" aria-label="nicht erfüllt">–</span>}</td>
+                ))}
+                <td className="px-2 py-2 text-right font-extrabold tabular-nums">{b ? `${b.punkte}/${rd.maxPunkte}` : "–"}</td>
+                <td className="px-4 py-2 text-right tabular-nums">{b?.wurf ?? "–"}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </Karte>
   );
 }

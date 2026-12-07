@@ -179,16 +179,16 @@ export const abgaben = {
   },
 };
 
-const BEW_SEL = `select gruppe_id as "gruppeId", runde, wurf, punkte, korrektur, kommentar from bewertungen`;
+const BEW_SEL = `select gruppe_id as "gruppeId", runde, wurf, punkte, korrektur, kommentar, kriterien from bewertungen`;
 export const bewertungen = {
   async liste(kursId: string, gruppeId?: string, bisRunde?: number): Promise<BewertungDto[]> {
     if (gruppeId !== undefined) return q<BewertungDto>(`${BEW_SEL} where kurs_id=$1 and gruppe_id=$2 and runde<=$3 order by runde`, [kursId, gruppeId, bisRunde ?? 999]);
     return q<BewertungDto>(`${BEW_SEL} where kurs_id=$1 order by runde`, [kursId]);
   },
-  async speichern(kursId: string, gruppeId: string, runde: number, b: { wurf: number | null; punkte: number; korrektur: Record<string, number>; kommentar: string }) {
-    await q(`insert into bewertungen(kurs_id,gruppe_id,runde,wurf,punkte,korrektur,kommentar) values ($1,$2,$3,$4,$5,$6,$7)
-      on conflict (gruppe_id,runde) do update set wurf=excluded.wurf, punkte=excluded.punkte, korrektur=excluded.korrektur, kommentar=excluded.kommentar`,
-      [kursId, gruppeId, runde, b.wurf, b.punkte, JSON.stringify(b.korrektur), b.kommentar]);
+  async speichern(kursId: string, gruppeId: string, runde: number, b: { wurf: number | null; punkte: number; korrektur: Record<string, number>; kommentar: string; kriterien: number[] }) {
+    await q(`insert into bewertungen(kurs_id,gruppe_id,runde,wurf,punkte,korrektur,kommentar,kriterien) values ($1,$2,$3,$4,$5,$6,$7,$8)
+      on conflict (gruppe_id,runde) do update set wurf=excluded.wurf, punkte=excluded.punkte, korrektur=excluded.korrektur, kommentar=excluded.kommentar, kriterien=excluded.kriterien`,
+      [kursId, gruppeId, runde, b.wurf, b.punkte, JSON.stringify(b.korrektur), b.kommentar, JSON.stringify(b.kriterien)]);
   },
   async wurfSetzen(kursId: string, gruppeId: string, runde: number, wurf: number) {
     await q(`insert into bewertungen(kurs_id,gruppe_id,runde,wurf) values ($1,$2,$3,$4)

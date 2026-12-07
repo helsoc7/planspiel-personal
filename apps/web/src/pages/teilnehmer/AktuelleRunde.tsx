@@ -4,7 +4,9 @@ import { ABGABE_STATUS_LABEL } from "@planspiel/core";
 import { api } from "@/api/client";
 import { KennzahlKachel } from "@/components/spiel/Auswertung";
 import { Ereigniskarte, OptionKarte, Ressourcenleiste, Schrittleiste, ZusatzKarte } from "@/components/spiel/Runde";
-import { Abschnitt, Auswahl, Button, Chip, Hinweis, Karte, Leer, Seitentitel, Textfeld } from "@/components/ui";
+import { maxZeichen, sichtbareZeichen } from "@planspiel/core";
+import { Abschnitt, Auswahl, Button, Chip, Hinweis, Karte, Leer, Seitentitel } from "@/components/ui";
+import { TextEditor } from "@/components/ui/Formatierung";
 import { AMPEL_TON, formatiere, infoText, istGut } from "@/lib/kennzahl";
 import { aktuelleRunde, useKurs } from "../kontext";
 
@@ -71,7 +73,16 @@ export function AktuelleRunde() {
     }
   }
 
-  const umschalten = (k: string) => setZusatz((z) => (z.includes(k) ? z.filter((x) => x !== k) : [...z, k]));
+  // Sich ausschließende Maßnahmen tauschen: Wer den Teamtag wählt, verliert das kleine Teamevent
+  const umschalten = (k: string) => setZusatz((z) => {
+    if (z.includes(k)) return z.filter((x) => x !== k);
+    const raus = new Set(spiel.zusatz.find((x) => x.key === k)?.ausschluss ?? []);
+    for (const x of spiel.zusatz) if (x.ausschluss?.includes(k)) raus.add(x.key);
+    return [...z.filter((x) => !raus.has(x)), k];
+  });
+  const max = maxZeichen(spiel, r);
+  const zeichen = sichtbareZeichen(text);
+  const zuLang = zeichen > max;
   const opt = rd.optionen.find((o) => o.key === option);
 
   return (
@@ -136,9 +147,8 @@ export function AktuelleRunde() {
             <span className="text-sm text-grau">0 bis {rd.maxPunkte} Begründungspunkte</span>
           </div>
           <div className="rounded-lg bg-hell-aktiv px-4 py-3 text-sm"><span className="font-bold">Darauf achtet die Spielleitung: </span>{rd.bewertung.replace(/^Begründungspunkte 0[–-]\d:\s*/, "")}</div>
-          <label htmlFor="begr" className="text-sm font-bold">Eure Begründung</label>
-          <Textfeld id="begr" rows={9} value={text} onChange={(e) => setText(e.target.value)} disabled={!bearbeitbar} placeholder={`Auftrag: ${rd.auftrag}`} />
-          <div className="text-xs text-grau">{text.trim() ? `${text.trim().split(/\s+/).length} Wörter` : "Noch keine Begründung"}</div>
+          <label htmlFor="begr" className="text-sm font-bold">Eure Begründung <span className="font-normal text-grau">· höchstens {max.toLocaleString("de-DE")} Zeichen, also kurz und auf den Punkt</span></label>
+          <TextEditor id="begr" wert={text} aendern={setText} max={max} gesperrt={!bearbeitbar} platzhalter={`Auftrag: ${rd.auftrag}`} />
         </Karte>
       )}
 
@@ -152,9 +162,10 @@ export function AktuelleRunde() {
               return <div key={k}>{z.label}{z.partner && <span className="text-grau"> · mit {p ? p.name : <span className="text-schlecht">Partner fehlt</span>}</span>}</div>;
             }) : "Keine"}</dd></>}
             {mitOptionen && <><dt className="text-grau">Ressourcen</dt><dd>{spiel.ressourcen.map((x) => `${x.name} ${kosten[x.id] ?? 0} von ${rahmen[x.id]}`).join(" · ")}</dd></>}
-            <dt className="text-grau">Begründung</dt><dd>{text.trim() ? `${text.trim().split(/\s+/).length} Wörter` : <span className="text-schlecht">Noch leer</span>}</dd>
+            <dt className="text-grau">Begründung</dt><dd>{!text.trim() ? <span className="text-schlecht">Noch leer</span> : zuLang ? <span className="font-bold text-schlecht">{zeichen.toLocaleString("de-DE")} von {max.toLocaleString("de-DE")} Zeichen, bitte kürzen</span> : `${zeichen.toLocaleString("de-DE")} von ${max.toLocaleString("de-DE")} Zeichen`}</dd>
           </dl>
           {zuViel && <Hinweis ton="schlecht">Ihr habt mehr verplant, als verfügbar ist.</Hinweis>}
+          {zuLang && <Hinweis ton="schlecht">Die Begründung ist zu lang. Kürzt sie in Schritt 3 auf höchstens {max.toLocaleString("de-DE")} Zeichen.</Hinweis>}
           {abgegeben && <div className="flex items-center gap-2 rounded-lg bg-gut-flaeche px-4 py-3 text-sm font-semibold text-gut-text"><CheckCircle2 className="h-5 w-5" />Abgegeben. Änderungen sind bis zum Rundenschluss möglich.</div>}
         </Karte>
       )}
@@ -162,11 +173,11 @@ export function AktuelleRunde() {
       {meldung && <Hinweis ton={meldung.ton}>{meldung.text}</Hinweis>}
       <Karte weiss className="flex flex-wrap items-center gap-3 px-4 py-3">
         <Button variante="sekundaer" onClick={() => setSchritt((s) => Math.max(0, s - 1))} disabled={schritt === 0}>Zurück</Button>
-        {bearbeitbar && <Button variante="leise" onClick={() => speichern(false)} laedt={laedt}>Entwurf speichern</Button>}
+        {bearbeitbar && <Button variante="leise" onClick={() => speichern(false)} laedt={laedt} disabled={zuLang}>Entwurf speichern</Button>}
         <span className="flex-1" />
         {schritt < 3
           ? <Button onClick={() => setSchritt((s) => s + 1)}>Weiter</Button>
-          : bearbeitbar && <Button onClick={() => speichern(true)} laedt={laedt} disabled={zuViel || (mitOptionen && !option)}>{abgegeben ? "Erneut abgeben" : "Abgeben"}</Button>}
+          : bearbeitbar && <Button onClick={() => speichern(true)} laedt={laedt} disabled={zuViel || zuLang || (mitOptionen && !option)}>{abgegeben ? "Erneut abgeben" : "Abgeben"}</Button>}
       </Karte>
     </div>
   );

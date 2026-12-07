@@ -6,7 +6,8 @@
 #   - Nach außen offen sind nur die Ports 80 und 443. Datenbank, API und Web sind nur intern erreichbar.
 #   - Pflichtwerte (DOMAIN, JWT_SECRET, POSTGRES_PASSWORT) müssen in der .env stehen, sonst startet nichts.
 #   - Demodaten sind immer aus, egal was in der .env steht.
-#   - Ein Backup-Dienst sichert die Datenbank jede Nacht nach ./backups
+#   - Ein Backup-Dienst sichert die Datenbank jede Nacht nach ./backups und, falls eingerichtet,
+#     verschlüsselt in einen externen S3-Speicher (BACKUP_S3_* in der .env)
 #   - Alle Dienste starten nach einem Neustart des Servers von selbst wieder.
 services:
   db:
@@ -82,6 +83,17 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORT}
       PGDATABASE: planspiel
       BACKUP_TAGE: ${BACKUP_TAGE:-14}
+      # Externe Kopie in einen S3-Speicher (leer lassen = nur lokal auf dem Server)
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      BACKUP_S3_ORDNER: ${BACKUP_S3_ORDNER:-planspiel}
+      BACKUP_TAGE_EXTERN: ${BACKUP_TAGE_EXTERN:-60}
+      BACKUP_PASSWORT: ${BACKUP_PASSWORT:-}
+      RCLONE_CONFIG_EXTERN_TYPE: s3
+      RCLONE_CONFIG_EXTERN_PROVIDER: ${BACKUP_S3_ANBIETER:-Other}
+      RCLONE_CONFIG_EXTERN_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      RCLONE_CONFIG_EXTERN_REGION: ${BACKUP_S3_REGION:-auto}
+      RCLONE_CONFIG_EXTERN_ACCESS_KEY_ID: ${BACKUP_S3_KEY_ID:-}
+      RCLONE_CONFIG_EXTERN_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET:-}
     volumes:
       - ./backups:/backups
       - ./deploy/backup.sh:/backup.sh:ro

@@ -119,6 +119,8 @@ await api(helen, "POST", `${K}/runden/0/status`, { status: "offen" });
 const tn = (await api(daniel, "GET", `${K}/spiel`)).data;
 ok(tn.runden[1].optionen[0].wirkung === undefined && tn.regeln === undefined, "Teilnehmende sehen keine Wirkungen der Optionen");
 ok((await api(helen, "GET", `${K}/spiel`)).data.runden[1].optionen[0].wirkung !== undefined, "Spielleitung sieht die Wirkungen");
+ok(tn.runden[0].loesung === undefined && tn.runden[1].optionen[0].hinweis === undefined, "Teilnehmende sehen vor der Auswertung keine Musterlösung und keine Hinweise");
+ok((await api(helen, "GET", `${K}/spiel`)).data.runden[1].loesung?.punkte.length > 0, "Spielleitung sieht die Musterlösung immer");
 
 await api(daniel, "PUT", `${K}/runden/0/abgabe`, { entscheidung: { zusatz: [] }, begruendung: "Risiko 1 …", abgeben: true });
 await api(sara, "PUT", `${K}/runden/0/abgabe`, { entscheidung: { zusatz: [] }, begruendung: "Entwurf", abgeben: false });
@@ -136,6 +138,9 @@ ok(bew0.find((b) => b.gruppeId === delta.id)?.wurf === 3 && bew0.find((b) => b.g
 ok((await api(helen, "PUT", `${K}/runden/0/bewertungen/${delta.id}`, { wurf: 3, punkte: 4 })).status === 400, "Mehr als 3 Begründungspunkte werden abgelehnt");
 await api(helen, "POST", `${K}/runden/0/status`, { status: "ausgewertet" });
 
+const tn0 = (await api(daniel, "GET", `${K}/spiel`)).data;
+ok(tn0.runden[0].loesung?.kurz.length > 0 && tn0.runden[1].loesung === undefined, "Nach der Auswertung von Runde 0 gibt es genau deren Musterlösung");
+ok(tn0.runden[1].optionen[0].hinweis === undefined && tn0.runden[1].optionen[0].wirkung === undefined, "Runde 1 bleibt ohne Hinweise und Wirkungen");
 let erg = (await api(daniel, "GET", `${K}/ergebnisse`)).data;
 const d0 = erg.gruppen.find((g: { gruppeId: string }) => g.gruppeId === delta.id).verlauf[0];
 ok(Math.abs(d0.gesamtwert - 75) < 1e-9, `Team Delta nach Runde 0: Teamwert ${d0.gesamtwert.toFixed(1)} (Folien: 75,0)`);
@@ -145,10 +150,17 @@ ok((await api(daniel, "GET", K)).data.rahmen?.budget === 60, "Runde 1: Delta hat
 ok((await api(daniel, "PUT", `${K}/runden/1/abgabe`, { entscheidung: { option: "X", zusatz: [] }, begruendung: "", abgeben: true })).status === 400, "Unbekannte Option wird abgelehnt");
 ok((await api(daniel, "PUT", `${K}/runden/1/abgabe`, { entscheidung: { zusatz: ["Z1"] }, begruendung: "", abgeben: true })).status === 400, "Abgabe ohne Hauptentscheidung wird abgelehnt");
 ok((await api(sara, "PUT", `${K}/runden/1/abgabe`, { entscheidung: { option: "A", zusatz: ["Z2"] }, begruendung: "", abgeben: true })).status === 400, "Rotation ohne Partnerabteilung wird abgelehnt");
+ok((await api(daniel, "PUT", `${K}/runden/1/abgabe`, { entscheidung: { option: "B", zusatz: ["Z5", "Z7"] }, begruendung: "", abgeben: false })).status === 400, "Kleines Teamevent und Teamtag schließen sich aus");
+ok((await api(daniel, "PUT", `${K}/runden/1/abgabe`, { entscheidung: { option: "B", zusatz: [] }, begruendung: "x".repeat(1201), abgeben: false })).status === 400, "Begründung über 1.200 Zeichen wird abgelehnt");
+ok((await api(daniel, "PUT", `${K}/runden/1/abgabe`, { entscheidung: { option: "B", zusatz: [] }, begruendung: "- **" + "x".repeat(1200) + "**", abgeben: false })).status === 200, "Formatierungszeichen zählen nicht mit");
 await api(daniel, "PUT", `${K}/runden/1/abgabe`, { entscheidung: { option: "B", zusatz: ["Z4", "Z1"] }, begruendung: "Lücke 3 Stellen …", abgeben: true });
 await api(sara, "PUT", `${K}/runden/1/abgabe`, { entscheidung: { option: "A", zusatz: ["Z2"], partner: { Z2: delta.id } }, begruendung: "", abgeben: true });
 await api(helen, "POST", `${K}/runden/1/status`, { status: "geschlossen" });
+ok((await api(helen, "PUT", `${K}/runden/1/bewertungen/${delta.id}`, { wurf: 5, punkte: 2, kriterien: [0, 3] })).status === 400, "Unbekanntes Kriterium wird abgelehnt");
+await api(helen, "PUT", `${K}/runden/1/bewertungen/${delta.id}`, { wurf: 4, punkte: 2, kriterien: [2, 0, 0] });
 await api(helen, "PUT", `${K}/runden/1/bewertungen/${delta.id}`, { wurf: 5, punkte: 2 });
+ok(JSON.stringify((await api(helen, "GET", K)).data.bewertungen.find((b: { gruppeId: string; runde: number }) => b.gruppeId === delta.id && b.runde === 1).kriterien) === "[0,2]",
+  "Kriterien werden sortiert gespeichert und bleiben beim Würfeln stehen");
 await api(helen, "PUT", `${K}/runden/1/bewertungen/${beacon.id}`, { wurf: 3, punkte: 1 });
 await api(helen, "POST", `${K}/runden/1/status`, { status: "ausgewertet" });
 

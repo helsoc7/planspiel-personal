@@ -9,6 +9,7 @@
   "akteure": "Abteilungen",
   "gesamtwert": "Teamwert"
  },
+ "begruendungMaxZeichen": 1200,
  "glossar": {
   "gesamtwert": "Gesamtnote eurer Abteilung. Er setzt sich zusammen aus Kapazität (30 %), Kompetenz (30 %), Klima (20 %) und Recht (20 %), plus 2 Punkte je Begründungspunkt aus allen Runden. Klickt auf den Wert, dann seht ihr die Rechnung.",
   "fte": "Besetzte Stellen in Vollzeitäquivalenten (FTE). Zwei halbe Stellen zählen zusammen als eine.",
@@ -175,7 +176,23 @@
    },
    "auftrag": "Benennt die drei größten Personalrisiken eurer Abteilung und ordnet sie den Teilplänen der Personalplanung zu.",
    "bewertung": "Begründungspunkte 0–3: Risiken konkret, Zuordnung zu Teilplänen korrekt (Bedarfs-, Anpassungs-, Einsatz-, Entwicklungs-, Kostenplanung), Begründung mit Fachbegriffen.",
+   "kriterien": [
+    "Risiken konkret benannt",
+    "Zuordnung zu den Teilplänen korrekt",
+    "Begründung mit Fachbegriffen"
+   ],
    "maxPunkte": 3,
+   "loesung": {
+    "kurz": "Eine gute Antwort nennt drei konkrete Risiken der eigenen Abteilung und ordnet jedes begründet einem Teilplan zu. Es gibt nicht die eine richtige Lösung, entscheidend sind Konkretheit, richtige Zuordnung und Fachbegriffe.",
+    "punkte": [
+     "Die fünf Teilpläne: Personalbedarfsplanung (wie viele, welche Qualifikation), Personalanpassungsplanung (Beschaffung oder Abbau), Personaleinsatzplanung (wer macht was wann), Personalentwicklungsplanung (Qualifizierung, Nachfolge), Personalkostenplanung.",
+     "Cloud: Zwei Personen wollen Richtung KI. Risiko für die Entwicklungsplanung (Qualifizierung anbieten statt sie zu verlieren) und die Bedarfsplanung (möglicher Ersatzbedarf).",
+     "Service Desk: 18 % Fluktuation. Ersatzbedarf muss in der Bedarfs- und Anpassungsplanung eingeplant werden, Recruiting und Einarbeitung belasten die Kostenplanung.",
+     "Entwicklung: Zwei Seniors tragen das Architekturwissen. Risiko für die Einsatzplanung (keine Vertretung) und die Entwicklungsplanung (Wissenstransfer, Nachfolge).",
+     "Security: Konzernangebot bei 8 von 10 Stellen. Drohender Ersatzbedarf (Bedarfsplanung), Bindung kostet Geld (Kostenplanung).",
+     "Externer Einflussfaktor: rund 79.000 offene IT-Stellen. Nachbesetzungen dauern lange, deshalb früh planen."
+    ]
+   },
    "optionen": []
   },
   {
@@ -195,7 +212,22 @@
    },
    "auftrag": "Berechnet euren zusätzlichen Personalbedarf und entscheidet, wie ihr den Auftrag umsetzt.",
    "bewertung": "Begründungspunkte 0–3: Nettobedarf richtig berechnet, Verfahren benannt (Kennzahl- oder Arbeitszeitmethode), Entscheidung mit Risiko begründet.",
+   "kriterien": [
+    "Nettobedarf richtig berechnet",
+    "Verfahren benannt (Kennzahl- oder Arbeitszeitmethode)",
+    "Entscheidung mit Risiko begründet"
+   ],
    "maxPunkte": 3,
+   "loesung": {
+    "kurz": "Den Nettobedarf richtig berechnen, das Verfahren benennen und eine Option mit ihrem Risiko begründen. Am tragfähigsten ist B, weil der Projektstart in drei Monaten Zeit für die Personalgewinnung lässt. C ist gut, wenn Kunde und Vertrieb mitspielen.",
+    "punkte": [
+     "Arbeitszeitmethode (Cloud-Migration): 4.400 Std. ÷ 10 Monate = 440 Std. pro Monat. Bei rund 145 produktiven Stunden je Vollzeitkraft und Monat sind das etwa 3 Stellen. Im Spiel tragen Cloud 2 und Entwicklung 1 davon, Security braucht 1 zusätzlich für das Sicherheitskonzept.",
+     "Kennzahlmethode (Service Desk): 1.350 − 900 = 450 Nutzer mehr. 450 ÷ 150 Nutzer je Person = 3 Stellen.",
+     "Nettopersonalbedarf = Bruttobedarf (neues Soll) − fortgeschriebener Bestand (Ist + feste Zugänge − bekannte Abgänge).",
+     "Überstunden (A): Das Arbeitszeitgesetz erlaubt höchstens 10 Std. am Tag, wenn im Schnitt von 6 Monaten 8 Std. erreicht werden. Der Betriebsrat bestimmt mit (§ 87 Abs. 1 Nr. 3 BetrVG). Keine Dauerlösung für 10 Monate.",
+     "Bestand anpassen (B) oder Bedarf anpassen (C) sind die zwei nachhaltigen Wege. Ablehnen (D) entlastet, kostet aber Umsatz und Lernchance."
+    ]
+   },
    "wirkungAlle": {
     "cloud": {
      "dSoll": 2
@@ -283,7 +315,22 @@
    },
    "auftrag": "Wählt einen Weg der Personalgewinnung und begründet ihn mit Kosten, Zeit bis zur Einsatzfähigkeit und Bindung.",
    "bewertung": "Begründungspunkte 0–3: Vor- und Nachteile intern/extern genannt, Kriterien gewichtet, rechtliche Rahmenbedingung erkannt.",
+   "kriterien": [
+    "Vor- und Nachteile intern und extern genannt",
+    "Kriterien gewichtet (Kosten, Zeit, Bindung)",
+    "Rechtliche Rahmenbedingung erkannt"
+   ],
    "maxPunkte": 3,
+   "loesung": {
+    "kurz": "Es gibt keinen Weg, der immer richtig ist. Eine gute Begründung vergleicht Kosten, Zeit bis zur Einsatzfähigkeit und Bindung und erkennt die rechtlichen Grenzen von Überlassung und Freelancern. Tragfähig sind A oder B, C als teure Überbrückung, D nur mit sauberer Vertragsgestaltung.",
+    "punkte": [
+     "Interner Arbeitsmarkt (B): günstiger, motiviert, bindet, schließt die qualitative Lücke. Aber die quantitative Lücke bleibt, weil die Person an anderer Stelle fehlt.",
+     "Externer Arbeitsmarkt (A): bringt neues Wissen, dauert aber. 31 % der Unternehmen bekommen auf IT-Stellen praktisch keine Bewerbungen.",
+     "Arbeitnehmerüberlassung (C): Der Verleiher braucht eine Erlaubnis, die Überlassung muss im Vertrag ausdrücklich so bezeichnet sein, Höchstdauer 18 Monate, Gleichstellung beim Entgelt (Equal Pay, per Tarifvertrag nur in den ersten 9 Monaten abweichend).",
+     "Freelancer (D): Werk- oder Dienstvertrag funktioniert nur ohne Eingliederung und ohne Weisungen. Sitzt die Person im Team und bekommt Aufgaben wie Festangestellte, droht Scheinselbstständigkeit.",
+     "Kombinationen sind gute Begründungen, z. B. intern weiterbilden und gleichzeitig extern suchen."
+    ]
+   },
    "wirkungAlle": {
     "cloud": {
      "dFTE": -1
@@ -370,7 +417,23 @@
    },
    "auftrag": "Prüft beide Vertragsverhältnisse und entscheidet, was ihr ändert.",
    "bewertung": "Begründungspunkte 0–3: Rechnung zur Minijob-Grenze korrekt, Kriterien der Scheinselbstständigkeit benannt, Folgen beschrieben.",
+   "kriterien": [
+    "Rechnung zur Minijob-Grenze korrekt",
+    "Kriterien der Scheinselbstständigkeit benannt",
+    "Folgen beschrieben"
+   ],
    "maxPunkte": 3,
+   "loesung": {
+    "kurz": "A ist die Musterlösung: Minijob-Stunden senken und den Status des externen Spezialisten prüfen lassen. B ist ebenso rechtssicher, aber teurer. C löst nur die Hälfte, D lässt beide Risiken stehen.",
+    "punkte": [
+     "Rechnung: 45 Std. × 14,60 € = 657 € und damit über der Grenze von 633 €. Höchstens 633 € ÷ 14,60 € = 43,4, also 43 Stunden im Monat.",
+     "Über der Grenze liegt ein Midijob im Übergangsbereich mit Sozialversicherungspflicht. Wer das übersieht, zahlt Beiträge nach.",
+     "Indizien für Scheinselbstständigkeit beim Cloud-Spezialisten: Firmen-Account, Teilnahme am Daily (Eingliederung), Arbeit nach Weisung, lange Dauer (14 Monate), kein eigenes unternehmerisches Risiko.",
+     "Klarheit schafft das Statusfeststellungsverfahren bei der Clearingstelle der Deutschen Rentenversicherung (§ 7a SGB IV).",
+     "Folgen bei Scheinselbstständigkeit: Arbeitsverhältnis mit allen Rechten, Nachzahlung der Sozialversicherungsbeiträge für bis zu 4 Jahre (bei Vorsatz bis zu 30), möglicherweise Strafbarkeit nach § 266a StGB.",
+     "Gegenbeispiel Security: Der Pentester hat einen Werkvertrag mit klarem Auftrag und Ergebnis. Das ist unproblematisch."
+    ]
+   },
    "optionen": [
     {
      "key": "A",
@@ -439,7 +502,23 @@
    },
    "auftrag": "Entscheidet, wie ihr mit dem Ausscheiden umgeht, und begründet eure Lösung arbeits- und sozialrechtlich.",
    "bewertung": "Begründungspunkte 0–3: Altersgrenzenklausel und Aktivrente richtig eingeordnet, Pflichten nach SGB IX benannt, Beteiligte genannt.",
+   "kriterien": [
+    "Altersgrenzenklausel und Aktivrente richtig eingeordnet",
+    "Pflichten nach SGB IX benannt",
+    "Beteiligte genannt"
+   ],
    "maxPunkte": 3,
+   "loesung": {
+    "kurz": "A oder D sind tragfähig, je nachdem ob Wissenstransfer oder Inklusion im Vordergrund steht. B ist rechtlich riskant, C verschenkt das Wissen. Am stärksten ist eine Begründung, die beide Themen verbindet.",
+    "punkte": [
+     "Die Altersgrenzenklausel beendet das Arbeitsverhältnis mit Erreichen der Regelaltersgrenze. Wer weiterarbeiten soll, braucht eine neue Vereinbarung. Nach § 41 Satz 3 SGB VI kann das Ende auch einvernehmlich hinausgeschoben werden.",
+     "Wird einfach weitergearbeitet (B), kann ein unbefristetes Arbeitsverhältnis entstehen (§ 15 TzBfG).",
+     "Aktivrente: Seit 2026 bleiben bis zu 2.000 € Arbeitslohn im Monat steuerfrei, wenn man nach der Regelaltersgrenze weiterarbeitet. Das macht Teilzeit mit Wissenstransfer (A) attraktiv.",
+     "Beschäftigungspflicht: Arbeitgeber mit mindestens 20 Arbeitsplätzen müssen 5 % mit schwerbehinderten Menschen besetzen (§ 154 SGB IX). Bei NordByte sind das 6 Plätze, besetzt sind 3, deshalb fällt Ausgleichsabgabe an.",
+     "Bei jeder freien Stelle prüfen, ob sie mit schwerbehinderten Menschen besetzt werden kann, und die Agentur für Arbeit einbeziehen (§ 164 SGB IX). Förderung und Beratung gibt es über Integrationsamt und Agentur für Arbeit.",
+     "Beteiligte: Personalabteilung, Betriebsrat (Einstellung, § 99 BetrVG) und Schwerbehindertenvertretung (§ 178 SGB IX)."
+    ]
+   },
    "wirkungAlle": {
     "cloud": {
      "dFTE": -1
@@ -530,7 +609,24 @@
    },
    "auftrag": "Entwickelt ein Vorgehen mit Beteiligten und Fristen und formuliert zwei Sätze für das Zeugnis.",
    "bewertung": "Begründungspunkte 0–3: Kündigungsart und Voraussetzungen korrekt, Beteiligte (Betriebsrat, ggf. SBV) genannt, Zeugnissätze wohlwollend und wahr.",
+   "kriterien": [
+    "Kündigungsart und Voraussetzungen korrekt",
+    "Beteiligte genannt (Betriebsrat, ggf. SBV)",
+    "Zeugnissätze wohlwollend und wahr"
+   ],
    "maxPunkte": 3,
+   "loesung": {
+    "kurz": "C ist die Musterlösung: Nach einschlägiger Abmahnung trägt eine ordentliche verhaltensbedingte Kündigung, mit Anhörung des Betriebsrats und sofortigem Entzug der Rechte. Ausnahme Entwicklung: Dort ist die Person Betriebsratsmitglied, eine ordentliche Kündigung ist ausgeschlossen.",
+    "punkte": [
+     "Voraussetzungen der verhaltensbedingten Kündigung: Pflichtverletzung, einschlägige Abmahnung, erneuter gleichartiger Verstoß, kein milderes Mittel (D als Versetzung ist zu prüfen) und eine Interessenabwägung.",
+     "Vor jeder Kündigung den Betriebsrat anhören (§ 102 BetrVG), sonst ist sie unwirksam. Er hat bei der ordentlichen Kündigung eine Woche Zeit für Bedenken. Die Kündigung braucht die Schriftform (§ 623 BGB).",
+     "Fristen: ordentlich nach § 622 BGB oder Vertrag und Tarif. Eine fristlose Kündigung braucht einen wichtigen Grund und muss innerhalb von 2 Wochen ab Kenntnis erklärt werden (§ 626 BGB).",
+     "Betriebsratsmitglied: ordentliche Kündigung ausgeschlossen (§ 15 KSchG), außerordentliche nur mit Zustimmung des Betriebsrats oder deren Ersetzung durch das Arbeitsgericht (§ 103 BetrVG).",
+     "Ist die Person schwerbehindert, auch die Schwerbehindertenvertretung beteiligen und die Zustimmung des Integrationsamts einholen (§ 168 SGB IX).",
+     "Sofort: Zugänge sperren, gegebenenfalls freistellen, Offboarding-Checkliste.",
+     "Zeugnis: Anspruch nach § 109 GewO, wahr und wohlwollend. Beispiel: „Sie erledigte die ihr übertragenen Aufgaben stets zu unserer vollsten Zufriedenheit.“ und „Ihr Verhalten gegenüber Vorgesetzten, Kolleginnen, Kollegen und Kunden war stets einwandfrei.“"
+    ]
+   },
    "optionen": [
     {
      "key": "A",
@@ -611,7 +707,23 @@
    },
    "auftrag": "Entscheidet über Tool und Auswahlverfahren und begründet die Besetzung mit einer Eignungsmatrix.",
    "bewertung": "Begründungspunkte 0–3: Mitbestimmung erkannt, Eignungsmatrix gewichtet, Besetzungsvorschlag begründet.",
+   "kriterien": [
+    "Mitbestimmung erkannt",
+    "Eignungsmatrix gewichtet",
+    "Besetzungsvorschlag begründet"
+   ],
    "maxPunkte": 3,
+   "loesung": {
+    "kurz": "C oder B sind tragfähig. Entscheidend sind: Mitbestimmung des Betriebsrats, ein Mensch trifft die Auswahlentscheidung, gleiche Kriterien für alle über eine gewichtete Eignungsmatrix, Gehaltsspanne offen nennen und nicht nach dem Vorgehalt fragen.",
+    "punkte": [
+     "Ein KI-Tool, das Bewerbungen vorsortiert, ist mitbestimmungspflichtig: technische Einrichtung (§ 87 Abs. 1 Nr. 6 BetrVG) und Auswahlrichtlinien (§ 95 BetrVG).",
+     "Nach dem EU AI Act ist KI zur Bewerberauswahl Hochrisiko-KI. Die Pflichten gelten nach der Verschiebung ab 2. Dezember 2027, menschliche Aufsicht ist dann Pflicht. Schon heute verbietet die DSGVO rein automatisierte Entscheidungen mit rechtlicher Wirkung (Art. 22).",
+     "Diskriminierungsrisiko: Ein Tool kann Vorurteile aus Trainingsdaten übernehmen. Das AGG gilt auch für Algorithmen.",
+     "Entgelttransparenzrichtlinie (EU) 2023/970: Gehaltsspanne vor dem Gespräch nennen, keine Frage nach dem bisherigen Gehalt. In Deutschland noch nicht umgesetzt, als gute Praxis aber schon sinnvoll.",
+     "Eignungsmatrix: Kriterien aus dem Anforderungsprofil, Gewichtung (zusammen 100 %), Bewertung je Kriterium (z. B. 1 bis 5), gewichtete Summe. Mindestanforderungen als K.-o.-Kriterium vorschalten.",
+     "Lage: Service Desk mit 40 Bewerbungen braucht eine Vorauswahl. In Security mit nur einer Bewerbung trotzdem die Mindestanforderungen prüfen. Die Empfehlung in der Entwicklung durchläuft dieselben Kriterien wie alle anderen."
+    ]
+   },
    "optionen": [
     {
      "key": "A",
@@ -687,7 +799,23 @@
    },
    "auftrag": "Ermittelt euren Qualifizierungsbedarf und entwickelt ein Konzept mit Zielen, Kosten und Erfolgskontrolle.",
    "bewertung": "Begründungspunkte 0–3: Soll-Ist-Abgleich nachvollziehbar, Ziele messbar, Evaluation geplant.",
+   "kriterien": [
+    "Soll-Ist-Abgleich nachvollziehbar",
+    "Ziele messbar",
+    "Evaluation geplant"
+   ],
    "maxPunkte": 3,
+   "loesung": {
+    "kurz": "D ist die Musterlösung: erst Soll und Ist abgleichen, dann gezielt qualifizieren. C ist gleichwertig, wenn das ganze Team mitgenommen werden soll. A erfüllt die Pflicht zur Förderung der KI-Kompetenz nicht.",
+    "punkte": [
+     "Der AI Act verlangt von Arbeitgebern, die KI-Kompetenz ihrer Beschäftigten zu fördern. Lizenzen ohne Schulung reichen nicht.",
+     "Qualifizierungsbedarf = Soll (Anforderungen je Rolle) − Ist (Skill-Matrix, Gespräche, Selbsteinschätzung). Kurzfristigen und langfristigen Bedarf unterscheiden.",
+     "Messbare Ziele, z. B.: „Bis Ende Q2 nutzen alle Service-Desk-Agents den KI-Assistenten für Ticketzusammenfassungen, die Bearbeitungszeit sinkt um 15 %.“",
+     "Kosten: Lizenzen, Zertifizierungen, Lernzeit (z. B. 2 Std. pro Woche × Anzahl Personen), Führungszeit.",
+     "Erfolgskontrolle nach Kirkpatrick: Reaktion (Zufriedenheit), Lernen (Test), Verhalten (Nutzung im Alltag), Ergebnis (Kennzahlen).",
+     "Lage: KI-Skeptiker in Cloud einbinden statt übergehen. In der Entwicklung Regeln für Reviews von KI-Code festlegen. Security schreibt die Richtlinie für den sicheren Einsatz, der Betriebsrat bestimmt bei der Einführung mit."
+    ]
+   },
    "wirkungAlle": {
     "cloud": {
      "dKomp": -5
@@ -776,7 +904,22 @@
    },
    "auftrag": "Plant Einarbeitung und Ausbildungsorganisation für die ersten 30 Tage.",
    "bewertung": "Begründungspunkte 0–3: Einarbeitungsplan mit Zielen und Verantwortlichen, Eignung des Ausbildungspersonals beachtet, JArbSchG bei Minderjährigen erkannt.",
+   "kriterien": [
+    "Einarbeitungsplan mit Zielen und Verantwortlichen",
+    "Eignung des Ausbildungspersonals beachtet",
+    "JArbSchG bei Minderjährigen erkannt"
+   ],
    "maxPunkte": 3,
+   "loesung": {
+    "kurz": "D ist die Musterlösung: ein Einarbeitungsplan mit Paten und geeignetes Ausbildungspersonal. Wer nur eins von beiden löst (B oder C), lässt eine Lücke. A ist rechtlich unzulässig, solange niemand ausbilden darf.",
+    "punkte": [
+     "Ausbilden darf nur, wer persönlich und fachlich geeignet ist (§§ 28 bis 30 BBiG). Zur fachlichen Eignung gehören die berufs- und arbeitspädagogischen Kenntnisse, nachgewiesen über die AEVO-Prüfung.",
+     "Ausbildungsbeauftragte unterstützen im Alltag und brauchen keine AEVO, die Verantwortung liegt bei der Ausbilderin oder dem Ausbilder.",
+     "Einarbeitungsplan: Preboarding (Hardware, Accounts, Kundenfreigaben früh beantragen), erster Tag, Ziele für 30, 60 und 90 Tage mit Verantwortlichen, Pate oder Patin, Feedbackgespräche, Gespräch vor Ende der Probezeit.",
+     "Jugendarbeitsschutz für die 17-Jährige: höchstens 8 Std. am Tag und 40 in der Woche, keine Arbeit zwischen 20 und 6 Uhr, Pausen von 30 bzw. 60 Minuten, Berufsschulzeiten anrechnen, ärztliche Erstuntersuchung vor Beginn (§ 32 JArbSchG).",
+     "Lage: Für Remote-Neue feste Ansprechpartner und regelmäßige Calls einplanen, früh einen Präsenztag. Dem Neuen aus dem Konzern Prozesse und Doku zeigen. In Security die Kundenfreigaben vor dem ersten Tag beantragen."
+    ]
+   },
    "optionen": [
     {
      "key": "A",
@@ -853,7 +996,22 @@
    },
    "auftrag": "Schlagt Maßnahmen für die Lernkultur vor und plant die Abstimmung mit Berufsschule und IHK.",
    "bewertung": "Begründungspunkte 0–3: lernhemmende Bedingungen analysiert, Maßnahmen konkret, Rollen von Berufsschule und IHK richtig.",
+   "kriterien": [
+    "Lernhemmende Bedingungen analysiert",
+    "Maßnahmen konkret",
+    "Rollen von Berufsschule und IHK richtig"
+   ],
    "maxPunkte": 3,
+   "loesung": {
+    "kurz": "D ist die Musterlösung: Lernkultur verbessern und den Auszubildenden mit Berufsschule und IHK auffangen. A löst nur die Lernkultur, C nur den Azubi, B verletzt die Kontrollpflicht.",
+    "punkte": [
+     "Lernhemmende Bedingungen: keine Lernzeit bei voller Auslastung, Wissen nur mündlich, Pair Programming nur unter Seniors, Doku verstreut.",
+     "Maßnahmen: feste Lernzeit im Sprint, Pairing von Senior und Junior, Doku als Teil der Definition of Done, kurze Lernformate im Team. In Security: Doku mit Zugriffsrechten nach Bedarf statt eines offenen Wikis.",
+     "Ausbildende müssen die Auszubildenden zum Führen des Ausbildungsnachweises anhalten und ihn regelmäßig durchsehen (§ 14 Abs. 2 BBiG). Ohne Nachweis keine Zulassung zur Abschlussprüfung (§ 43 BBiG).",
+     "Lernortkooperation: Gespräch mit dem Azubi, Abstimmung mit der Berufsschule, Ausbildungsberatung der IHK als zuständige Stelle einbeziehen, gemeinsamer Lernplan.",
+     "Rollen: Betrieb vermittelt die Praxis nach Ausbildungsrahmenplan, Berufsschule die Theorie nach Rahmenlehrplan, die IHK überwacht, berät und prüft."
+    ]
+   },
    "optionen": [
     {
      "key": "A",
@@ -920,7 +1078,25 @@
    "lage": {},
    "auftrag": "Präsentiert eure Strategie und begründet sie mit euren Kennzahlen aus dem Spiel.",
    "bewertung": "Begründungspunkte 0–5: roter Faden, Kennzahlen genutzt, alle Handlungsfelder abgedeckt, Fachbegriffe korrekt, Risiken mit Maßnahmen.",
+   "kriterien": [
+    "Roter Faden",
+    "Kennzahlen genutzt",
+    "Alle Handlungsfelder abgedeckt",
+    "Fachbegriffe korrekt",
+    "Risiken mit Maßnahmen"
+   ],
    "maxPunkte": 5,
+   "maxZeichen": 2000,
+   "loesung": {
+    "kurz": "Eine starke Präsentation hat einen roten Faden von der Ausgangslage zur Strategie und belegt jede Aussage mit Kennzahlen aus dem eigenen Spielverlauf.",
+    "punkte": [
+     "Aufbau: Ausgangslage, wichtigste Entscheidungen und ihre Wirkung, Stand der Kennzahlen, Personalstrategie 2028, Risiken mit Gegenmaßnahmen.",
+     "Handlungsfelder abdecken: Bedarf (Netto-Personalbedarf 2028), Gewinnung (interner und externer Arbeitsmarkt), Entwicklung (Qualifizierung, KI-Kompetenz), Ausbildung (Ausbildungspersonal, Lernortkooperation).",
+     "Kennzahlen nutzen: Kapazität gegenüber dem Ziel von 90 %, Klima gegenüber der Schwelle 7, Rechtsampel, Pflichtarbeitsplätze.",
+     "Fachbegriffe korrekt verwenden, z. B. Teilpläne der Personalplanung, Bestandsfortschreibung, Soll-Ist-Abgleich, Evaluation, zuständige Stelle.",
+     "Bewertung 0 bis 5 Punkte: roter Faden, Kennzahlen genutzt, alle Handlungsfelder, Fachbegriffe, Risiken mit Maßnahmen."
+    ]
+   },
    "optionen": []
   }
  ],
@@ -935,6 +1111,18 @@
    },
    "wirkung": {
     "dKlima": 1
+   }
+  },
+  {
+   "key": "Z6",
+   "label": "Rechtsberatung durch HR einholen",
+   "beschreibung": "Ihr lasst eine heikle Personalfrage von der HR-Abteilung rechtlich prüfen, bevor ihr handelt, zum Beispiel bei Verträgen, Fremdpersonal oder Kündigungen.",
+   "kosten": {
+    "budget": 1,
+    "fz": 1
+   },
+   "wirkung": {
+    "dRecht": -1
    }
   },
   {
@@ -971,38 +1159,62 @@
   {
    "key": "Z4",
    "label": "Interner Weiterbildungstag",
-   "beschreibung": "Ein interner Schulungstag für das ganze Team, zum Beispiel zu einem neuen Tool, Verfahren oder Thema aus dem Projekt.",
+   "beschreibung": "Ein interner Schulungstag für das ganze Team, zum Beispiel zu einem neuen Tool, Verfahren oder Thema aus dem Projekt. Nicht zusammen mit der externen Schulung wählbar.",
    "kosten": {
     "budget": 3,
     "fz": 1
    },
    "wirkung": {
     "dKomp": 2
-   }
+   },
+   "ausschluss": [
+    "Z8"
+   ]
+  },
+  {
+   "key": "Z8",
+   "label": "Externe Schulung für das Team",
+   "beschreibung": "Ein externer Trainer schult das Team zwei Tage lang, zum Beispiel zu einer Technologie aus dem Projekt. Teurer als der interne Weiterbildungstag, bringt aber mehr. Nicht zusammen mit dem internen Weiterbildungstag wählbar.",
+   "kosten": {
+    "budget": 10,
+    "fz": 1
+   },
+   "wirkung": {
+    "dKomp": 4
+   },
+   "ausschluss": [
+    "Z4"
+   ]
   },
   {
    "key": "Z5",
-   "label": "Teamevent",
-   "beschreibung": "Eine gemeinsame Aktivität außerhalb des Arbeitsalltags, zum Beispiel Essen gehen oder ein Ausflug.",
+   "label": "Kleines Teamevent",
+   "beschreibung": "Eine kurze gemeinsame Aktivität, zum Beispiel ein Mittagessen oder ein Afterwork. Nicht zusammen mit dem Teamtag wählbar.",
    "kosten": {
     "budget": 2,
     "fz": 1
    },
    "wirkung": {
     "dKlima": 1
-   }
+   },
+   "ausschluss": [
+    "Z7"
+   ]
   },
   {
-   "key": "Z6",
-   "label": "Rechtsberatung durch HR einholen",
-   "beschreibung": "Ihr lasst eine heikle Personalfrage von der HR-Abteilung rechtlich prüfen, bevor ihr handelt, zum Beispiel bei Verträgen, Fremdpersonal oder Kündigungen.",
+   "key": "Z7",
+   "label": "Teamtag mit Workshop",
+   "beschreibung": "Ein ganzer Tag außerhalb des Büros mit Programm: ein moderierter Workshop zur Zusammenarbeit und eine gemeinsame Aktivität. Kostet mehr Geld und Zeit, wirkt aber stärker als ein kleines Teamevent. Nicht zusammen mit dem kleinen Teamevent wählbar.",
    "kosten": {
-    "budget": 1,
-    "fz": 1
+    "budget": 8,
+    "fz": 2
    },
    "wirkung": {
-    "dRecht": -1
-   }
+    "dKlima": 2
+   },
+   "ausschluss": [
+    "Z5"
+   ]
   }
  ],
  "zufall": [

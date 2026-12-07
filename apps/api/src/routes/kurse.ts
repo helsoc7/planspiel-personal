@@ -61,6 +61,7 @@ export const kurse = new Hono<AuthVars>()
   .put("/:id/runden/:nr/bewertungen/:gid", zValidator("param", nr.extend({ gid: z.string().uuid() })), zValidator("json", z.object({
     wurf: z.number().int().nullable(), punkte: z.number().min(0).max(10),
     korrektur: z.record(z.number()).optional(), kommentar: z.string().max(2000).optional(),
+    kriterien: z.array(z.number().int().min(0).max(19)).max(20).optional(),
   })), async (c) => {
     const p = c.req.valid("param");
     await s.bewerten(p.id, c.get("benutzerId"), p.nr, p.gid, c.req.valid("json"));

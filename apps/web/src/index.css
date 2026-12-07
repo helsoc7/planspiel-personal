@@ -7,3 +7,10 @@
   body { @apply bg-white font-sans text-tinte antialiased; }
   :focus-visible { @apply outline outline-2 outline-offset-2 outline-navy; }
 }
+
+/* Druck: A4, Farben der Tabellenköpfe und Ampeln behalten */
+@media print {
+  @page { size: A4; margin: 14mm 12mm; }
+  html, body { background: #fff !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

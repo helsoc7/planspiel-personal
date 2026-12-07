@@ -37,6 +37,8 @@ export interface AbgabeDto {
 }
 export interface BewertungDto {
   gruppeId: string; runde: number; wurf: number | null; punkte: number; korrektur: Record<string, number>; kommentar: string;
+  /** Indizes der erfüllten Bewertungskriterien der Runde. */
+  kriterien: number[];
 }
 
 export interface KursDaten {
@@ -58,4 +60,4 @@ export interface ErgebnisDto {
 }
 
 export interface AbgabeEingabe { entscheidung: Entscheidung; begruendung: string; abgeben: boolean }
-export interface BewertungEingabe { wurf: number | null; punkte: number; korrektur?: Record<string, number>; kommentar?: string }
+export interface BewertungEingabe { wurf: number | null; punkte: number; korrektur?: Record<string, number>; kommentar?: string; kriterien?: number[] }
